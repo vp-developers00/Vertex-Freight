@@ -69,7 +69,7 @@ def header_html(target, cur_slug=None):
 def footer_html(year):
     svc = ''.join(f'<li><a href="[[{s}]]">{l}</a></li>' for s, l, _, _ in SERVICES)
     comp = ''.join(f'<li><a href="[[{s}]]">{l}</a></li>' for s, l in [
-        ('about', 'About us'), ('careers', 'Careers'), ('fleet', 'Our fleet'), ('safety-compliance', 'Safety and compliance'),
+        ('about', 'About us'), ('careers', 'Careers'), ('news', 'News'), ('fleet', 'Our fleet'), ('safety-compliance', 'Safety and compliance'),
         ('areas-we-serve', 'Areas we serve'), ('faq', 'FAQs'), ('contact', 'Contact'), ('privacy-policy', 'Privacy policy')])
     return (f'<footer class="site-footer"><div class="wrap ft-grid">'
             f'<div class="ft-brand"><img src="{{ASSET}}/vertex-freight-logo-white.png" width="720" height="264" alt="Vertex Freight">'
@@ -166,7 +166,7 @@ def build_static():
         shutil.rmtree(STATIC)
     os.makedirs(f'{STATIC}/assets')
     for f in os.listdir(ASSETS):
-        shutil.copy(f'{ASSETS}/{f}', f'{STATIC}/assets/{f}')
+        (shutil.copytree if os.path.isdir(f'{ASSETS}/{f}') else shutil.copy)(f'{ASSETS}/{f}', f'{STATIC}/assets/{f}', **({'dirs_exist_ok': True} if os.path.isdir(f'{ASSETS}/{f}') else {}))
     shutil.copy(f'{ROOT}/scripts/style.css', f'{STATIC}/assets/style.css')
     shutil.copy(f'{ROOT}/scripts/site.js', f'{STATIC}/assets/site.js')
     graph_site = site_nodes(D, D + '/assets/vertex-freight-logo.png', D + '/assets/og-image.jpg')
@@ -216,7 +216,7 @@ def build_wp():
     os.makedirs(f'{THEME}/assets')
     os.makedirs(f'{THEME}/inc/content')
     for f in os.listdir(ASSETS):
-        shutil.copy(f'{ASSETS}/{f}', f'{THEME}/assets/{f}')
+        (shutil.copytree if os.path.isdir(f'{ASSETS}/{f}') else shutil.copy)(f'{ASSETS}/{f}', f'{THEME}/assets/{f}')
     shutil.copy(f'{ROOT}/scripts/site.js', f'{THEME}/assets/site.js')
     shutil.copy(f'{ROOT}/scripts/wp/screenshot.png', f'{THEME}/screenshot.png')
     shutil.copy(f'{ROOT}/scripts/wp/README.txt', f'{THEME}/README.txt')

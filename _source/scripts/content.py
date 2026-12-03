@@ -27,7 +27,7 @@ SVC = {s[0]: s for s in SERVICES}
 
 # top-level slug, label, children [(slug, label)] or None
 NAV = [
-    ('about', 'About', [('about', 'About us'), ('careers', 'Careers')]),
+    ('about', 'About', [('about', 'About us'), ('careers', 'Careers'), ('news', 'News')]),
     ('services', 'Services', [(s, l) for s, l, _, _ in SERVICES]),
     ('fleet', 'Our fleet', None),
     ('safety-compliance', 'Safety and compliance', None),

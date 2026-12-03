@@ -13,7 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'VF_VERSION', '1.2.3' );
+define( 'VF_VERSION', '1.2.4' );
+// Last release that changed page content. Code-only releases don't ask you to update pages.
+define( 'VF_CONTENT_VERSION', '1.2.1' );
 define( 'VF_PHONE', '0470 388 214' );
 define( 'VF_TEL', '+61470388214' );
 define( 'VF_EMAIL', 'info@vertexfreight.com.au' );
@@ -76,6 +78,12 @@ function vf_url( $slug ) {
 	if ( '' === $slug || 'home' === $slug ) {
 		return home_url( '/' );
 	}
+	if ( 'news' === $slug ) {
+		$posts_page = (int) get_option( 'page_for_posts' );
+		if ( $posts_page && 'publish' === get_post_status( $posts_page ) ) {
+			return get_permalink( $posts_page );
+		}
+	}
 	if ( ! isset( $cache[ $slug ] ) ) {
 		$page           = get_page_by_path( $slug, OBJECT, 'page' );
 		$cache[ $slug ] = $page ? get_permalink( $page ) : home_url( '/' . $slug . '/' );
@@ -87,6 +95,10 @@ function vf_url( $slug ) {
  * Prints aria-current for the active menu item. $kids are child page slugs.
  */
 function vf_current( $slug, $kids = array() ) {
+	if ( in_array( 'news', array_merge( array( $slug ), (array) $kids ), true ) && vf_is_news_view() ) {
+		echo ' aria-current="page"';
+		return;
+	}
 	if ( ! is_page() ) {
 		return;
 	}
@@ -95,6 +107,96 @@ function vf_current( $slug, $kids = array() ) {
 	if ( $current === $slug || in_array( $current, (array) $kids, true ) ) {
 		echo ' aria-current="page"';
 	}
+}
+
+/**
+ * True on the News page, single posts and post archives.
+ */
+function vf_is_news_view() {
+	return ( is_home() && ! is_front_page() ) || is_singular( 'post' ) || is_category() || is_tag() || is_date() || is_author();
+}
+
+function vf_icon( $name ) {
+	$paths = array(
+		'clock'    => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+		'phone'    => '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+		'mail'     => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+		'calendar' => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+	);
+	if ( ! isset( $paths[ $name ] ) ) {
+		return '';
+	}
+	return '<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $paths[ $name ] . '</svg>';
+}
+
+function vf_chevrons() {
+	return '<svg class="chev-bg" viewBox="0 0 1400 860" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false"><polygon points="0,0 531,430 0,860 213,430" fill="#ffffff" opacity=".035"/><polygon points="414,0 945,430 414,860 627,430" fill="#6DA7EC" opacity=".07"/><polygon points="829,0 1360,430 829,860 1042,430" fill="#6DA7EC" opacity=".12"/></svg>';
+}
+
+/**
+ * Shortens text to $max characters at a word boundary.
+ */
+function vf_clip( $text, $max = 158 ) {
+	$text = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $text ) ) );
+	if ( function_exists( 'mb_strlen' ) && mb_strlen( $text ) > $max ) {
+		$cut  = mb_substr( $text, 0, $max - 1 );
+		$last = mb_strrpos( $cut, ' ' );
+		$text = rtrim( ( $last ? mb_substr( $cut, 0, $last ) : $cut ), " ,.;:-" ) . '…';
+	}
+	return $text;
+}
+
+function vf_reading_minutes( $post_id ) {
+	$words = str_word_count( wp_strip_all_tags( strip_shortcodes( (string) get_post_field( 'post_content', $post_id ) ) ) );
+	return max( 1, (int) ceil( $words / 220 ) );
+}
+
+/**
+ * Sidebar for news pages: contact card, latest articles and services.
+ */
+function vf_news_aside( $exclude_id = 0 ) {
+	$recent = get_posts(
+		array(
+			'numberposts'         => 4,
+			'post__not_in'        => $exclude_id ? array( $exclude_id ) : array(),
+			'ignore_sticky_posts' => true,
+			'no_found_rows'       => true,
+		)
+	);
+	$services = array(
+		'contract-logistics'            => 'Contract logistics',
+		'local-delivery'                => 'Local delivery',
+		'linehaul-transport'            => 'Linehaul transport',
+		'interstate-transport'          => 'Interstate transport',
+		'point-to-point-transport'      => 'Point-to-point and full loads',
+		'mining-equipment-transport'    => 'Mining equipment transport',
+		'machinery-generator-transport' => 'Machinery and generator transport',
+		'general-freight'               => 'General freight',
+	);
+	$html  = '<aside class="side">';
+	$html .= '<div class="side-card"><h2>Talk to our team</h2><p>We answer 24 hours a day, 7 days a week. Tell us what you\'re moving and where it needs to go.</p>';
+	$html .= '<a class="side-phone" href="tel:' . esc_attr( VF_TEL ) . '">' . vf_icon( 'phone' ) . esc_html( VF_PHONE ) . '</a>';
+	$html .= '<a class="side-mail" href="mailto:' . esc_attr( VF_EMAIL ) . '">' . vf_icon( 'mail' ) . esc_html( VF_EMAIL ) . '</a>';
+	$html .= '<a class="btn btn-primary btn-block" href="' . esc_url( vf_url( 'contact' ) ) . '">Get a quote</a></div>';
+	if ( $recent ) {
+		$html .= '<nav class="side-nav side-news" aria-label="Latest news"><h2>Latest news</h2><ul>';
+		foreach ( $recent as $item ) {
+			$html .= '<li><a href="' . esc_url( get_permalink( $item ) ) . '">' . esc_html( get_the_title( $item ) ) . '<time datetime="' . esc_attr( get_the_date( 'c', $item ) ) . '">' . esc_html( get_the_date( 'j M Y', $item ) ) . '</time></a></li>';
+		}
+		$html .= '</ul></nav>';
+	}
+	$html .= '<nav class="side-nav" aria-label="Our services"><h2>Our services</h2><ul>';
+	foreach ( $services as $slug => $label ) {
+		$html .= '<li><a href="' . esc_url( vf_url( $slug ) ) . '">' . esc_html( $label ) . '</a></li>';
+	}
+	$html .= '</ul></nav></aside>';
+	echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+}
+
+function vf_cta_band( $heading, $text ) {
+	echo '<section class="cta-band">' . vf_chevrons() . '<div class="wrap"><div><h2>' . esc_html( $heading ) . '</h2><p>' . esc_html( $text ) . '</p></div>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		. '<div class="btn-row"><a class="btn btn-primary" href="' . esc_url( vf_url( 'contact' ) ) . '">Get a quote</a>'
+		. '<a class="btn btn-ghost" href="tel:' . esc_attr( VF_TEL ) . '">' . vf_icon( 'phone' ) . esc_html( VF_PHONE ) . '</a></div></div></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 }
 
 function vf_resolve_tokens( $content ) {
@@ -300,7 +402,7 @@ function vf_admin_notice() {
 	$report = get_transient( 'vf_setup_report' );
 	if ( ! is_array( $report ) ) {
 		$installed = (string) get_option( 'vf_setup_version' );
-		if ( '' !== $installed && version_compare( $installed, VF_VERSION, '<' ) ) {
+		if ( '' !== $installed && version_compare( $installed, VF_CONTENT_VERSION, '<' ) ) {
 			echo '<div class="notice notice-info"><p><strong>' . esc_html__( 'New Vertex Freight website content is ready.', 'vertex-freight' ) . '</strong> ';
 			esc_html_e( 'Update your pages to the latest wording, services and layout. Pages you created yourself are not touched.', 'vertex-freight' );
 			echo '</p><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:0 0 10px">';
@@ -449,16 +551,90 @@ function vf_document_title( $title ) {
 	if ( vf_seo_plugin_active() ) {
 		return $title;
 	}
+	if ( is_home() && ! is_front_page() ) {
+		$paged = max( 1, (int) get_query_var( 'paged' ) );
+		return 'Transport and Freight News | Vertex Freight' . ( $paged > 1 ? ' | Page ' . $paged : '' );
+	}
 	$id = vf_current_id();
 	if ( $id ) {
-		$custom = get_post_meta( $id, '_vf_seo_title', true );
-		if ( $custom ) {
-			return $custom;
+		// Theme page titles, then the "SEO title" a post sets in the editor (Jetpack field).
+		foreach ( array( '_vf_seo_title', 'jetpack_seo_html_title' ) as $key ) {
+			$custom = trim( (string) get_post_meta( $id, $key, true ) );
+			if ( '' !== $custom ) {
+				return $custom;
+			}
 		}
 	}
 	return $title;
 }
 add_filter( 'pre_get_document_title', 'vf_document_title', 20 );
+
+// "Post title | Vertex Freight", matching the page titles.
+function vf_title_separator() {
+	return '|';
+}
+add_filter( 'document_title_separator', 'vf_title_separator' );
+
+/**
+ * Meta description: page setting, then the post's SEO description field
+ * (Jetpack's "SEO description" box in the editor), then its excerpt.
+ */
+function vf_meta_description() {
+	$default = 'Newcastle transport partner for contract logistics, local delivery in Newcastle and Sydney, linehaul and interstate freight. Rigids, semis and B-doubles, 24/7.';
+	if ( is_home() && ! is_front_page() ) {
+		return 'Australian transport and freight news from Vertex Freight in Newcastle NSW: fuel costs, infrastructure projects, new trucks, EVs and what they mean for your freight.';
+	}
+	if ( is_singular() ) {
+		$id = vf_current_id();
+		foreach ( array( '_vf_desc', 'advanced_seo_description' ) as $key ) {
+			$desc = trim( (string) get_post_meta( $id, $key, true ) );
+			if ( '' !== $desc ) {
+				return vf_clip( $desc, 160 );
+			}
+		}
+		$excerpt = trim( (string) get_post_field( 'post_excerpt', $id ) );
+		if ( '' !== $excerpt ) {
+			return vf_clip( $excerpt, 160 );
+		}
+		if ( is_singular( 'post' ) ) {
+			return vf_clip( strip_shortcodes( (string) get_post_field( 'post_content', $id ) ), 158 );
+		}
+	}
+	if ( is_category() || is_tag() ) {
+		$desc = trim( wp_strip_all_tags( term_description() ) );
+		return '' !== $desc ? vf_clip( $desc, 160 ) : single_term_title( '', false ) . ' news and updates from Vertex Freight, a Newcastle NSW transport company.';
+	}
+	return $default;
+}
+
+/**
+ * Sharing image for a post: its featured image, else a card the theme ships
+ * at assets/news/<post-slug>.jpg (1200x630), else the site default.
+ */
+function vf_post_share_image( $id, $fallback ) {
+	if ( has_post_thumbnail( $id ) ) {
+		$thumb = wp_get_attachment_image_src( get_post_thumbnail_id( $id ), 'full' );
+		if ( $thumb ) {
+			return array( $thumb[0], (int) $thumb[1], (int) $thumb[2] );
+		}
+	}
+	$slug = get_post_field( 'post_name', $id );
+	if ( $slug && is_readable( get_template_directory() . '/assets/news/' . $slug . '.jpg' ) ) {
+		return array( get_template_directory_uri() . '/assets/news/' . $slug . '.jpg', 1200, 630 );
+	}
+	return $fallback;
+}
+
+function vf_canonical_url() {
+	$paged = max( 1, (int) get_query_var( 'paged' ) );
+	if ( is_singular() ) {
+		return get_permalink( vf_current_id() );
+	}
+	if ( ( is_home() && ! is_front_page() ) || is_category() || is_tag() ) {
+		return get_pagenum_link( $paged );
+	}
+	return home_url( '/' );
+}
 
 function vf_head() {
 	$assets = get_template_directory_uri() . '/assets';
@@ -471,21 +647,32 @@ function vf_head() {
 
 	$id = vf_current_id();
 	if ( ! vf_seo_plugin_active() ) {
-		$desc = $id ? (string) get_post_meta( $id, '_vf_desc', true ) : '';
-		if ( '' === $desc ) {
-			$desc = 'Newcastle transport partner for contract logistics, local delivery in Newcastle and Sydney, linehaul and interstate freight. Rigids, semis and B-doubles, 24/7.';
+		$desc    = vf_meta_description();
+		$url     = vf_canonical_url();
+		$title   = wp_get_document_title();
+		$article = is_singular( 'post' );
+		$image   = array( $assets . '/og-image.jpg', 1200, 630 );
+		if ( $article ) {
+			$image = vf_post_share_image( $id, $image );
 		}
-		$url   = $id ? get_permalink( $id ) : home_url( '/' );
-		$title = wp_get_document_title();
+		if ( ( is_home() && ! is_front_page() ) || is_category() ) {
+			echo '<link rel="canonical" href="' . esc_url( $url ) . '">' . "\n";
+		}
 		echo '<meta name="description" content="' . esc_attr( $desc ) . '">' . "\n";
-		echo '<meta property="og:type" content="website">' . "\n";
+		echo '<meta property="og:type" content="' . ( $article ? 'article' : 'website' ) . '">' . "\n";
 		echo '<meta property="og:site_name" content="Vertex Freight">' . "\n";
 		echo '<meta property="og:locale" content="en_AU">' . "\n";
 		echo '<meta property="og:title" content="' . esc_attr( $title ) . '">' . "\n";
 		echo '<meta property="og:description" content="' . esc_attr( $desc ) . '">' . "\n";
 		echo '<meta property="og:url" content="' . esc_url( $url ) . '">' . "\n";
-		echo '<meta property="og:image" content="' . esc_url( $assets . '/og-image.jpg' ) . '">' . "\n";
-		echo '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' . "\n";
+		echo '<meta property="og:image" content="' . esc_url( $image[0] ) . '">' . "\n";
+		if ( $image[1] && $image[2] ) {
+			echo '<meta property="og:image:width" content="' . (int) $image[1] . '"><meta property="og:image:height" content="' . (int) $image[2] . '">' . "\n";
+		}
+		if ( $article ) {
+			echo '<meta property="article:published_time" content="' . esc_attr( get_the_date( 'c', $id ) ) . '">' . "\n";
+			echo '<meta property="article:modified_time" content="' . esc_attr( get_the_modified_date( 'c', $id ) ) . '">' . "\n";
+		}
 		echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
 	}
 
@@ -522,6 +709,26 @@ function vf_disable_jetpack_open_graph( $enabled ) {
 	return vf_seo_plugin_active() ? $enabled : false;
 }
 add_filter( 'jetpack_enable_open_graph', 'vf_disable_jetpack_open_graph', 99 );
+
+// The theme prints the meta description (and honours Jetpack's per-post SEO description),
+// so drop Jetpack's copy to keep one description per page.
+function vf_jetpack_seo_meta_tags( $tags ) {
+	if ( ! vf_seo_plugin_active() && is_array( $tags ) ) {
+		unset( $tags['description'] );
+	}
+	return $tags;
+}
+add_filter( 'jetpack_seo_meta_tags', 'vf_jetpack_seo_meta_tags', 99 );
+
+// Keep thin listing pages (tags, dates, authors, search results) out of search results.
+function vf_robots( $robots ) {
+	if ( ! vf_seo_plugin_active() && ( is_tag() || is_date() || is_author() || is_search() ) ) {
+		$robots['noindex'] = true;
+		$robots['follow']  = true;
+	}
+	return $robots;
+}
+add_filter( 'wp_robots', 'vf_robots' );
 
 /* -------------------------------------------------------------------------
  * Quote form: [vertex_quote_form]
