@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'VF_VERSION', '1.2.1' );
+define( 'VF_VERSION', '1.2.2' );
 define( 'VF_PHONE', '0470 388 214' );
 define( 'VF_TEL', '+61470388214' );
 define( 'VF_EMAIL', 'info@vertexfreight.com.au' );
@@ -515,6 +515,13 @@ function vf_head() {
 	}
 }
 add_action( 'wp_head', 'vf_head', 5 );
+
+// The theme prints its own social-sharing tags, so turn off Jetpack's duplicate set
+// (Jetpack builds its description from the page text, breadcrumbs included).
+function vf_disable_jetpack_open_graph( $enabled ) {
+	return vf_seo_plugin_active() ? $enabled : false;
+}
+add_filter( 'jetpack_enable_open_graph', 'vf_disable_jetpack_open_graph', 99 );
 
 /* -------------------------------------------------------------------------
  * Quote form: [vertex_quote_form]
