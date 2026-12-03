@@ -147,9 +147,18 @@ def combo_svg(kind, full=False):
         w, body = 266, _trailer(4, 208, (22, 36, 50)) + _pm(170)
         label = 'Single semi-trailer combination, up to 19 metres'
     else:
+        # Lead (A) trailer is shorter than the rear (B) trailer. The A trailer's chassis runs back
+        # under the front of the B trailer, so its tri-axle group sits beneath the B trailer's nose,
+        # where the B trailer couples onto the A trailer's rear fifth wheel. The B trailer's
+        # tri-axle group is at its rear. The prime mover's tandem drive sits under the A trailer.
         w = 364
-        body = _trailer(4, 156, (22, 36, 50)) + _trailer(160, 306, (174, 188, 202)) + _pm(268)
-        label = 'B-double combination, up to 26 metres'
+        body = (_trailer(4, 189, (21, 35, 49))
+                + '<rect x="150" y="47" width="156" height="4" fill="#1f3149"/>'
+                + '<rect x="195" y="12" width="111" height="35" rx="2.5" fill="#5882B6"/>'
+                + '<rect x="195" y="12" width="111" height="4" rx="2" fill="#6DA7EC"/>'
+                + _wheels((157, 171, 185))
+                + _pm(268))
+        label = 'B-double combination, up to 26 metres: prime mover, shorter lead trailer and longer rear trailer'
     pct = 100 if full else round(w / 364 * 100, 1)
     return (f'<svg class="combo" viewBox="0 0 {w} 66" style="width:{pct}%" role="img" aria-label="{label}">'
             f'<rect x="0" y="63.5" width="{w}" height="1.5" fill="#c5d0dd"/>{body}</svg>')

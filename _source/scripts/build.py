@@ -225,6 +225,10 @@ def build_wp():
     for f in os.listdir(f'{ROOT}/scripts/wp'):
         if f.endswith('.php'):
             shutil.copy(f'{ROOT}/scripts/wp/{f}', f'{THEME}/{f}')
+    if os.path.isdir(f'{ROOT}/scripts/wp/inc'):
+        for f in os.listdir(f'{ROOT}/scripts/wp/inc'):
+            if f.endswith('.php'):
+                shutil.copy(f'{ROOT}/scripts/wp/inc/{f}', f'{THEME}/inc/{f}')
     # header.php / footer.php markup generated from the same chrome as the static site
     asset_php = "<?php echo esc_url( get_template_directory_uri() . '/assets' ); ?>"
     hdr = res_php(header_html('php')).replace('{ASSET}', asset_php)

@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'VF_VERSION', '1.2.5' );
+define( 'VF_VERSION', '1.2.6' );
 // Last release that changed page content. Code-only releases don't ask you to update pages.
 define( 'VF_CONTENT_VERSION', '1.2.1' );
 define( 'VF_PHONE', '0470 388 214' );
@@ -431,6 +431,43 @@ function vf_admin_notice() {
 	echo '</div>';
 }
 add_action( 'admin_notices', 'vf_admin_notice' );
+
+/**
+ * Updates the B-double diagram inside pages that were created before 1.2.6.
+ * Runs once; only touches the diagram, never the rest of the page.
+ */
+function vf_migrate_bdouble_diagram() {
+	if ( get_option( 'vf_migrated_bdouble' ) || ! get_option( 'vf_setup_version' ) ) {
+		return;
+	}
+	update_option( 'vf_migrated_bdouble', 'running', false );
+	$svg     = require get_template_directory() . '/inc/migrate-bdouble.php';
+	$changed = array();
+	kses_remove_filters();
+	$pages = get_posts(
+		array(
+			'post_type'   => 'page',
+			'post_status' => array( 'publish', 'draft', 'private', 'pending', 'future' ),
+			'numberposts' => -1,
+		)
+	);
+	foreach ( $pages as $page ) {
+		$updated = preg_replace_callback(
+			'#<svg class="combo" viewBox="0 0 364 66"[^>]*>.*?</svg>#s',
+			function () use ( $svg ) {
+				return trim( $svg );
+			},
+			$page->post_content
+		);
+		if ( is_string( $updated ) && $updated !== $page->post_content ) {
+			wp_update_post( wp_slash( array( 'ID' => $page->ID, 'post_content' => $updated ) ) );
+			$changed[] = $page->post_name;
+		}
+	}
+	kses_init_filters();
+	update_option( 'vf_migrated_bdouble', VF_VERSION . ': ' . ( $changed ? implode( ', ', $changed ) : 'no pages needed it' ), false );
+}
+add_action( 'init', 'vf_migrate_bdouble_diagram', 120 );
 
 function vf_admin_menu() {
 	add_theme_page( __( 'Vertex Freight setup', 'vertex-freight' ), __( 'Vertex Freight setup', 'vertex-freight' ), 'edit_theme_options', 'vf-setup', 'vf_setup_page' );
