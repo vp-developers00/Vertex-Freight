@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'VF_VERSION', '1.2.9' );
+define( 'VF_VERSION', '1.3.0' );
 // Last release that changed page content. Code-only releases don't ask you to update pages.
 define( 'VF_CONTENT_VERSION', '1.2.1' );
 define( 'VF_PHONE', '0470 388 214' );
@@ -618,6 +618,19 @@ function vf_migrate_129() {
 	update_option( 'vf_migrated_129', VF_VERSION . ': ' . implode( ', ', $done ), false );
 }
 add_action( 'init', 'vf_migrate_129', 126 );
+
+/**
+ * 1.3.0: Vertex Freight mark on the truck cab doors, wider Areas page description.
+ */
+function vf_migrate_130() {
+	if ( get_option( 'vf_migrated_130' ) || ! get_option( 'vf_setup_version' ) ) {
+		return;
+	}
+	update_option( 'vf_migrated_130', 'running', false );
+	$done = vf_refresh_pages( array( 'home', 'services', 'fleet', 'areas-we-serve' ) );
+	update_option( 'vf_migrated_130', VF_VERSION . ': ' . implode( ', ', $done ), false );
+}
+add_action( 'init', 'vf_migrate_130', 127 );
 
 function vf_admin_menu() {
 	add_theme_page( __( 'Vertex Freight setup', 'vertex-freight' ), __( 'Vertex Freight setup', 'vertex-freight' ), 'edit_theme_options', 'vf-setup', 'vf_setup_page' );

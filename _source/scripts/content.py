@@ -654,7 +654,7 @@ sa_faqs = [
 ]
 page(slug='areas-we-serve', label='Areas we serve', file='areas-we-serve',
      seo_title='Areas We Serve: Newcastle, Hunter & Australia | Vertex Freight',
-     desc='Trucks based in Newcastle NSW, with trips starting from Newcastle, the Central Coast, Singleton or Sydney. Delivering to Dubbo, Coffs Harbour and interstate.',
+     desc='Trucks based in Newcastle NSW, with trips starting from Newcastle, the Central Coast, Singleton or Sydney. Delivering across NSW and interstate.',
      faqs=sa_faqs,
      body=[
 page_hero('Areas we serve', 'Our trucks are based in Newcastle, NSW, and trips can start from Newcastle, the Central Coast, Singleton or Sydney. We deliver across the Hunter, the state and the country.', [('Areas we serve', 'areas-we-serve')]),

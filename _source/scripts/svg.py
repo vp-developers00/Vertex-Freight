@@ -99,6 +99,18 @@ def truck_svg():
 </svg>'''
 
 
+def _mark(x, y, h):
+    """Vertex Freight triple-chevron mark (the logo symbol) as a cab-door decal.
+    Top-left at x, y; h is the height. Shades go light to lighter so it reads on the navy cab."""
+    w = h * 0.6175
+    out = ''
+    for i, c in enumerate(('#5882B6', '#6DA7EC', '#B4D4F8')):
+        x0 = round(x + i * w * 0.78, 2)
+        pts = [(x0, y), (x0 + w, y + h / 2), (x0, y + h), (x0 + w * 0.4, y + h / 2)]
+        out += '<polygon points="%s" fill="%s"/>' % (' '.join(f'{round(a, 2)},{round(b, 2)}' for a, b in pts), c)
+    return f'<g class="cab-mark">{out}</g>'
+
+
 def _pm(x):
     """Small prime mover for combination diagrams; rear at x, faces right (length 92)."""
     return (f'<rect x="{x}" y="49" width="92" height="5" rx="1.5" fill="#1f3149"/>'
@@ -107,6 +119,7 @@ def _pm(x):
             f'<path d="M{x+62} 50 V17 H{x+77} L{x+82} 32 V50 Z" fill="#1f3149"/>'
             f'<path d="M{x+65} 21 H{x+75} L{x+79} 31 H{x+65} Z" fill="#6DA7EC"/>'
             f'<path d="M{x+82} 50 V33 H{x+90} Q{x+93} 34 {x+93} 38 V50 Z" fill="#1f3149"/>'
+            + _mark(x + 64.6, 35.4, 10)
             + ''.join(f'<circle cx="{cx}" cy="57" r="6.5" fill="#17243a"/><circle cx="{cx}" cy="57" r="2.4" fill="#c9d3df"/>'
                       for cx in (x+12, x+26, x+80)))
 
@@ -137,6 +150,7 @@ def _rigid():
             '<rect x="137" y="22" width="9" height="11" rx="1" fill="#6DA7EC" opacity=".55"/>'
             '<rect x="171" y="40" width="5" height="4" rx="1" fill="#fff4d6"/>'
             '<rect x="168" y="49" width="10" height="4" rx="1.5" fill="#415E80"/>'
+            + _mark(149, 35.5, 11.5)
             + _wheels((40, 54, 157)))
 
 
