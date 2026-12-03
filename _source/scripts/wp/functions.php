@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'VF_VERSION', '1.3.0' );
+define( 'VF_VERSION', '1.3.1' );
 // Last release that changed page content. Code-only releases don't ask you to update pages.
 define( 'VF_CONTENT_VERSION', '1.2.1' );
 define( 'VF_PHONE', '0470 388 214' );
@@ -983,6 +983,15 @@ function vf_tool_shortcode( $atts ) {
 }
 add_shortcode( 'vf_tool', 'vf_tool_shortcode' );
 
+/**
+ * The quote form's "Who supplies the trailer?" answer, accepted only from the list the form offers.
+ */
+function vf_trailer_choice() {
+	$allowed = array( 'Not sure yet', 'Vertex Freight to supply the trailer', 'I will supply the trailer', 'No trailer needed (rigid truck)' );
+	$value   = vf_post_field( 'trailer', 60 );
+	return in_array( $value, $allowed, true ) ? $value : '';
+}
+
 function vf_post_field( $key, $max = 500 ) {
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- public form, protected by honeypot and timing check.
 	if ( ! isset( $_POST[ $key ] ) ) {
@@ -1036,6 +1045,7 @@ function vf_handle_quote() {
 		'Email'           => $email,
 		'Service'         => vf_post_field( 'service', 120 ),
 		'Combination'     => vf_post_field( 'combination', 60 ),
+		'Trailer'         => vf_trailer_choice(),
 		'Pickup'          => vf_post_field( 'pickup', 200 ),
 		'Delivery'        => vf_post_field( 'delivery', 200 ),
 		'Preferred date'  => vf_post_field( 'date', 20 ),

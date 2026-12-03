@@ -88,9 +88,13 @@ def footer_html(year):
 
 
 # ------------------------------------------------------------- quote form
+# Kept in step with VF_TRAILER_OPTIONS in wp/functions.php. Wording never says whether Vertex owns trailers.
+TRAILER_OPTIONS = ['Not sure yet', 'Vertex Freight to supply the trailer', 'I will supply the trailer', 'No trailer needed (rigid truck)']
+
 def quote_form(target):
     opts = '<option value="">Choose a service</option>' + ''.join(f'<option>{l}</option>' for _, l, _, _ in SERVICES) + '<option>Something else</option>'
     combos = ''.join(f'<option>{c}</option>' for c in ['Not sure', 'Rigid truck (10 to 14 pallets)', 'Single semi-trailer', 'B-double'])
+    trailers = ''.join(f'<option>{c}</option>' for c in TRAILER_OPTIONS)
     if target == 'static':
         open_tag = f'<form class="quote-form" data-mailto="{E}" novalidate>'
         hidden = ''
@@ -105,8 +109,9 @@ def quote_form(target):
             + f('q-company', 'Company', '<input id="q-company" name="company" type="text" autocomplete="organization" maxlength="160">')
             + f('q-phone', 'Phone *', '<input id="q-phone" name="phone" type="tel" autocomplete="tel" required maxlength="40">')
             + f('q-email', 'Email *', '<input id="q-email" name="email" type="email" autocomplete="email" required maxlength="160">')
-            + f('q-service', 'Service needed', f'<select id="q-service" name="service">{opts}</select>')
+            + f('q-service', 'Service needed', f'<select id="q-service" name="service">{opts}</select>', True)
             + f('q-combo', 'Combination', f'<select id="q-combo" name="combination">{combos}</select>')
+            + f('q-trailer', 'Who supplies the trailer?', f'<select id="q-trailer" name="trailer">{trailers}</select>')
             + f('q-pickup', 'Pickup location', '<input id="q-pickup" name="pickup" type="text" placeholder="Suburb or site" maxlength="200">')
             + f('q-delivery', 'Delivery location', '<input id="q-delivery" name="delivery" type="text" placeholder="Suburb or site" maxlength="200">')
             + f('q-date', 'Preferred date', '<input id="q-date" name="date" type="date">')

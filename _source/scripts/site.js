@@ -44,6 +44,16 @@
 
   // Prefill the quote form when a visitor arrives from one of the free tools.
   var qf = document.querySelector('form.quote-form');
+
+  // A rigid truck has no trailer: answer the trailer question for the visitor, and undo it if they change truck.
+  var qc = qf && qf.querySelector('#q-combo'), qt = qf && qf.querySelector('#q-trailer');
+  var syncTrailer = function () {
+    if (!qc || !qt) return;
+    var rigid = qc.value.indexOf('Rigid') === 0, none = 'No trailer needed (rigid truck)';
+    if (rigid) qt.value = none;
+    else if (qt.value === none) qt.value = 'Not sure yet';
+  };
+  if (qc && qt) qc.addEventListener('change', syncTrailer);
   if (qf && window.URLSearchParams) {
     var qs = new URLSearchParams(window.location.search);
     var put = function (sel, v) {
@@ -55,6 +65,7 @@
     var combo = qs.get('vf_combo'), cs = qf.querySelector('#q-combo');
     if (combo && cs) {
       Array.prototype.forEach.call(cs.options, function (o) { if (o.text.indexOf(combo) === 0) cs.value = o.value; });
+      syncTrailer();
     }
   }
 
@@ -74,7 +85,7 @@
       }
       var d = new FormData(form);
       if (d.get('website')) return;
-      var labels = { name: 'Name', company: 'Company', phone: 'Phone', email: 'Email', service: 'Service', combination: 'Combination',
+      var labels = { name: 'Name', company: 'Company', phone: 'Phone', email: 'Email', service: 'Service', combination: 'Combination', trailer: 'Trailer',
         pickup: 'Pickup', delivery: 'Delivery', date: 'Preferred date', weight: 'Approx. weight', freight: 'Freight details' };
       var lines = [];
       Object.keys(labels).forEach(function (k) {
