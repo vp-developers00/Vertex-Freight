@@ -1,0 +1,7 @@
+# Files kept in GitHub but not copied to the website
+.git
+.github
+.gitignore
+.deployignore
+README.md
+_source

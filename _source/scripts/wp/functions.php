@@ -1,0 +1,608 @@
+<?php
+/**
+ * Vertex Freight theme functions.
+ *
+ * On activation the theme creates every website page from inc/content/*.html,
+ * sets the static home page and pretty permalinks, and stores SEO titles,
+ * descriptions and structured data for each page.
+ *
+ * @package Vertex_Freight
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'VF_VERSION', '1.2.1' );
+define( 'VF_PHONE', '0470 388 214' );
+define( 'VF_TEL', '+61470388214' );
+define( 'VF_EMAIL', 'info@vertexfreight.com.au' );
+define( 'VF_ABN', '21 689 570 367' );
+define( 'VF_FONTS', 'https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap' );
+
+/* -------------------------------------------------------------------------
+ * Theme setup and assets
+ * ---------------------------------------------------------------------- */
+
+function vf_setup() {
+	add_theme_support( 'title-tag' );
+	add_theme_support( 'post-thumbnails' );
+	add_theme_support( 'responsive-embeds' );
+	add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
+}
+add_action( 'after_setup_theme', 'vf_setup' );
+
+function vf_assets() {
+	wp_enqueue_style( 'vf-fonts', VF_FONTS, array(), null );
+	wp_enqueue_style( 'vf-style', get_stylesheet_uri(), array( 'vf-fonts' ), VF_VERSION );
+	wp_enqueue_script( 'vf-site', get_template_directory_uri() . '/assets/site.js', array(), VF_VERSION, true );
+}
+add_action( 'wp_enqueue_scripts', 'vf_assets' );
+
+function vf_resource_hints( $urls, $relation ) {
+	if ( 'preconnect' === $relation ) {
+		$urls[] = 'https://fonts.googleapis.com';
+		$urls[] = array(
+			'href'        => 'https://fonts.gstatic.com',
+			'crossorigin' => 'anonymous',
+		);
+	}
+	return $urls;
+}
+add_filter( 'wp_resource_hints', 'vf_resource_hints', 10, 2 );
+
+// Lighter pages: drop the emoji script WordPress adds by default.
+remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+remove_action( 'wp_print_styles', 'print_emoji_styles' );
+
+/* -------------------------------------------------------------------------
+ * Helpers
+ * ---------------------------------------------------------------------- */
+
+function vf_read_file( $path ) {
+	if ( ! is_readable( $path ) ) {
+		return '';
+	}
+	$contents = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+	return ( false === $contents ) ? '' : $contents;
+}
+
+/**
+ * URL of a theme page by slug ('' or 'home' is the home page).
+ */
+function vf_url( $slug ) {
+	static $cache = array();
+	$slug = (string) $slug;
+	if ( '' === $slug || 'home' === $slug ) {
+		return home_url( '/' );
+	}
+	if ( ! isset( $cache[ $slug ] ) ) {
+		$page           = get_page_by_path( $slug, OBJECT, 'page' );
+		$cache[ $slug ] = $page ? get_permalink( $page ) : home_url( '/' . $slug . '/' );
+	}
+	return $cache[ $slug ];
+}
+
+/**
+ * Prints aria-current for the active menu item. $kids are child page slugs.
+ */
+function vf_current( $slug, $kids = array() ) {
+	if ( ! is_page() ) {
+		return;
+	}
+	$obj     = get_queried_object();
+	$current = ( $obj && isset( $obj->post_name ) ) ? $obj->post_name : '';
+	if ( $current === $slug || in_array( $current, (array) $kids, true ) ) {
+		echo ' aria-current="page"';
+	}
+}
+
+function vf_resolve_tokens( $content ) {
+	return preg_replace_callback(
+		'/\{\{vf:([a-z0-9-]*)\}\}/',
+		function ( $m ) {
+			return esc_url( vf_url( $m[1] ) );
+		},
+		$content
+	);
+}
+
+function vf_pages_manifest() {
+	$data = json_decode( vf_read_file( get_template_directory() . '/inc/pages.json' ), true );
+	return is_array( $data ) ? $data : array();
+}
+
+/* -------------------------------------------------------------------------
+ * Site setup: create pages, home page, permalinks
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Creates any missing pages. With $overwrite, existing pages that share a
+ * slug get the theme content too.
+ *
+ * @param bool $overwrite Replace content of existing pages.
+ * @return array Report of created, updated and skipped page titles.
+ */
+function vf_setup_site( $overwrite = false ) {
+	$report = array(
+		'created' => array(),
+		'updated' => array(),
+		'skipped' => array(),
+		'removed' => array(),
+	);
+	$pages  = vf_pages_manifest();
+	if ( empty( $pages ) ) {
+		return $report;
+	}
+
+	global $wp_rewrite;
+	if ( '' === (string) get_option( 'permalink_structure' ) && $wp_rewrite instanceof WP_Rewrite ) {
+		$wp_rewrite->set_permalink_structure( '/%postname%/' );
+	}
+
+	// Pages are credited to the current user, or to the first administrator when setup runs on a visitor request.
+	$author = get_current_user_id();
+	if ( ! $author ) {
+		$admins = get_users(
+			array(
+				'role'   => 'administrator',
+				'number' => 1,
+				'fields' => 'ID',
+			)
+		);
+		$author = $admins ? (int) $admins[0] : 0;
+	}
+
+	$ids  = array();
+	$todo = array();
+	foreach ( $pages as $pg ) {
+		$existing = get_page_by_path( $pg['slug'], OBJECT, 'page' );
+		if ( $existing ) {
+			$ids[ $pg['slug'] ] = (int) $existing->ID;
+			if ( $overwrite ) {
+				$todo[]              = $pg;
+				$report['updated'][] = $pg['title'];
+			} else {
+				$report['skipped'][] = $pg['title'];
+			}
+			continue;
+		}
+		$id = wp_insert_post(
+			wp_slash(
+				array(
+					'post_type'      => 'page',
+					'post_status'    => 'publish',
+					'post_author'    => $author,
+					'post_title'     => $pg['title'],
+					'post_name'      => $pg['slug'],
+					'post_content'   => '',
+					'menu_order'     => (int) $pg['order'],
+					'comment_status' => 'closed',
+					'ping_status'    => 'closed',
+				)
+			),
+			true
+		);
+		if ( is_wp_error( $id ) || ! $id ) {
+			continue;
+		}
+		$ids[ $pg['slug'] ]  = (int) $id;
+		$todo[]              = $pg;
+		$report['created'][] = $pg['title'];
+	}
+
+	// Every page now exists, so internal links resolve to real addresses.
+	kses_remove_filters();
+	foreach ( $todo as $pg ) {
+		$id      = $ids[ $pg['slug'] ];
+		$content = vf_read_file( get_template_directory() . '/inc/content/' . basename( $pg['file'] ) );
+		wp_update_post(
+			wp_slash(
+				array(
+					'ID'           => $id,
+					'post_content' => vf_resolve_tokens( $content ),
+				)
+			)
+		);
+		update_post_meta( $id, '_vf_managed', 1 );
+		update_post_meta( $id, '_vf_seo_title', $pg['seo_title'] );
+		update_post_meta( $id, '_vf_desc', $pg['desc'] );
+		update_post_meta( $id, '_vf_schema', wp_slash( $pg['schema'] ) );
+		// Pre-fill the popular SEO plugins so titles and descriptions carry over if one is installed later.
+		update_post_meta( $id, '_yoast_wpseo_title', $pg['seo_title'] );
+		update_post_meta( $id, '_yoast_wpseo_metadesc', $pg['desc'] );
+		update_post_meta( $id, 'rank_math_title', $pg['seo_title'] );
+		update_post_meta( $id, 'rank_math_description', $pg['desc'] );
+	}
+	kses_init_filters();
+
+	// Move pages from an older theme version that are no longer part of the site to the bin.
+	$slugs   = wp_list_pluck( $pages, 'slug' );
+	$managed = get_posts(
+		array(
+			'post_type'   => 'page',
+			'post_status' => array( 'publish', 'draft', 'private', 'pending' ),
+			'numberposts' => -1,
+			'meta_key'    => '_vf_managed', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			'meta_value'  => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+		)
+	);
+	foreach ( $managed as $old ) {
+		if ( ! in_array( $old->post_name, $slugs, true ) ) {
+			wp_trash_post( $old->ID );
+			$report['removed'][] = $old->post_title;
+		}
+	}
+
+	if ( isset( $ids['home'] ) ) {
+		update_option( 'show_on_front', 'page' );
+		update_option( 'page_on_front', $ids['home'] );
+	}
+	flush_rewrite_rules();
+	update_option( 'vf_setup_version', VF_VERSION );
+	return $report;
+}
+
+/**
+ * Runs setup safely: one run at a time, and any error is stored and shown in the dashboard
+ * instead of breaking the site.
+ */
+function vf_run_setup_safely( $overwrite = false ) {
+	$started = (int) get_option( 'vf_setup_running', 0 );
+	if ( $started && ( time() - $started ) < 120 ) {
+		return;
+	}
+	update_option( 'vf_setup_running', time(), false );
+	try {
+		$report = vf_setup_site( $overwrite );
+		if ( empty( $report['created'] ) && empty( $report['updated'] ) && empty( $report['skipped'] ) ) {
+			update_option( 'vf_setup_failed', 'The theme could not read its list of pages (inc/pages.json).', false );
+		} else {
+			delete_option( 'vf_setup_failed' );
+			set_transient( 'vf_setup_report', $report, 600 );
+		}
+	} catch ( Throwable $e ) {
+		update_option( 'vf_setup_failed', $e->getMessage() . ' (' . basename( $e->getFile() ) . ' line ' . $e->getLine() . ')', false );
+	}
+	delete_option( 'vf_setup_running' );
+}
+
+function vf_on_activate() {
+	vf_run_setup_safely( false );
+}
+add_action( 'after_switch_theme', 'vf_on_activate' );
+
+/**
+ * First-time setup fallback: if activation did not complete setup (some hosts activate themes
+ * without firing after_switch_theme), run it once on the next page load.
+ */
+function vf_maybe_first_setup() {
+	if ( get_option( 'vf_setup_version' ) || get_option( 'vf_setup_failed' ) ) {
+		return;
+	}
+	vf_run_setup_safely( false );
+}
+add_action( 'init', 'vf_maybe_first_setup', 100 );
+
+function vf_admin_notice() {
+	if ( ! current_user_can( 'edit_theme_options' ) ) {
+		return;
+	}
+	$failed = (string) get_option( 'vf_setup_failed' );
+	if ( '' !== $failed ) {
+		echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'Vertex Freight setup could not finish.', 'vertex-freight' ) . '</strong> ' . esc_html( $failed ) . '</p>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:0 0 10px">';
+		echo '<input type="hidden" name="action" value="vf_run_setup">';
+		wp_nonce_field( 'vf_run_setup' );
+		echo '<button type="submit" class="button button-primary">' . esc_html__( 'Try setup again', 'vertex-freight' ) . '</button></form></div>';
+		return;
+	}
+	$report = get_transient( 'vf_setup_report' );
+	if ( ! is_array( $report ) ) {
+		$installed = (string) get_option( 'vf_setup_version' );
+		if ( '' !== $installed && version_compare( $installed, VF_VERSION, '<' ) ) {
+			echo '<div class="notice notice-info"><p><strong>' . esc_html__( 'New Vertex Freight website content is ready.', 'vertex-freight' ) . '</strong> ';
+			esc_html_e( 'Update your pages to the latest wording, services and layout. Pages you created yourself are not touched.', 'vertex-freight' );
+			echo '</p><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:0 0 10px">';
+			echo '<input type="hidden" name="action" value="vf_run_setup"><input type="hidden" name="overwrite" value="1">';
+			wp_nonce_field( 'vf_run_setup' );
+			echo '<button type="submit" class="button button-primary">' . esc_html__( 'Update website pages', 'vertex-freight' ) . '</button></form></div>';
+		}
+		return;
+	}
+	delete_transient( 'vf_setup_report' );
+	echo '<div class="notice notice-success is-dismissible"><p><strong>' . esc_html__( 'Vertex Freight setup finished.', 'vertex-freight' ) . '</strong> ';
+	printf(
+		/* translators: 1: created count, 2: updated count. */
+		esc_html__( 'Pages created: %1$d. Pages updated: %2$d.', 'vertex-freight' ),
+		count( $report['created'] ),
+		count( $report['updated'] )
+	);
+	if ( ! empty( $report['removed'] ) ) {
+		echo ' ' . esc_html__( 'Old pages moved to the bin:', 'vertex-freight' ) . ' ' . esc_html( implode( ', ', $report['removed'] ) ) . '.';
+	}
+	echo ' <a href="' . esc_url( home_url( '/' ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'View the website', 'vertex-freight' ) . '</a></p>';
+	if ( ! empty( $report['skipped'] ) ) {
+		echo '<p>' . esc_html__( 'These pages already existed, so they were left unchanged:', 'vertex-freight' ) . ' <strong>' . esc_html( implode( ', ', $report['skipped'] ) ) . '</strong>. ';
+		echo '<a href="' . esc_url( admin_url( 'themes.php?page=vf-setup' ) ) . '">' . esc_html__( 'Replace them with the Vertex Freight content', 'vertex-freight' ) . '</a></p>';
+	}
+	echo '</div>';
+}
+add_action( 'admin_notices', 'vf_admin_notice' );
+
+function vf_admin_menu() {
+	add_theme_page( __( 'Vertex Freight setup', 'vertex-freight' ), __( 'Vertex Freight setup', 'vertex-freight' ), 'edit_theme_options', 'vf-setup', 'vf_setup_page' );
+}
+add_action( 'admin_menu', 'vf_admin_menu' );
+
+function vf_setup_page() {
+	if ( ! current_user_can( 'edit_theme_options' ) ) {
+		return;
+	}
+	?>
+	<div class="wrap">
+		<h1><?php esc_html_e( 'Vertex Freight setup', 'vertex-freight' ); ?></h1>
+		<p><?php esc_html_e( 'The theme creates these pages automatically. Run setup again to recreate any page you deleted.', 'vertex-freight' ); ?></p>
+		<table class="widefat striped" style="max-width:900px">
+			<thead><tr><th><?php esc_html_e( 'Page', 'vertex-freight' ); ?></th><th><?php esc_html_e( 'Status', 'vertex-freight' ); ?></th></tr></thead>
+			<tbody>
+			<?php foreach ( vf_pages_manifest() as $pg ) : ?>
+				<?php $existing = get_page_by_path( $pg['slug'], OBJECT, 'page' ); ?>
+				<tr>
+					<td><?php echo esc_html( $pg['title'] ); ?></td>
+					<td>
+					<?php if ( $existing ) : ?>
+						<a href="<?php echo esc_url( get_permalink( $existing ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'View', 'vertex-freight' ); ?></a> |
+						<a href="<?php echo esc_url( get_edit_post_link( $existing->ID ) ); ?>"><?php esc_html_e( 'Edit', 'vertex-freight' ); ?></a>
+						<?php echo get_post_meta( $existing->ID, '_vf_managed', true ) ? '' : ' &mdash; ' . esc_html__( 'not using theme content', 'vertex-freight' ); ?>
+					<?php else : ?>
+						<strong><?php esc_html_e( 'Missing', 'vertex-freight' ); ?></strong>
+					<?php endif; ?>
+					</td>
+				</tr>
+			<?php endforeach; ?>
+			</tbody>
+		</table>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top:20px">
+			<input type="hidden" name="action" value="vf_run_setup">
+			<?php wp_nonce_field( 'vf_run_setup' ); ?>
+			<p><label><input type="checkbox" name="overwrite" value="1"> <?php esc_html_e( 'Also replace the content of existing pages with the Vertex Freight content (any edits you made to those pages will be lost)', 'vertex-freight' ); ?></label></p>
+			<?php submit_button( __( 'Run setup', 'vertex-freight' ) ); ?>
+		</form>
+		<h2><?php esc_html_e( 'Quote form emails', 'vertex-freight' ); ?></h2>
+		<p>
+			<?php
+			printf(
+				/* translators: %s: email address. */
+				esc_html__( 'Quote requests from the contact page are emailed to %s. If test requests do not arrive, install the free WP Mail SMTP plugin and connect it to your Google Workspace account.', 'vertex-freight' ),
+				'<strong>' . esc_html( vf_quote_recipient() ) . '</strong>'
+			);
+			?>
+		</p>
+	</div>
+	<?php
+}
+
+function vf_run_setup() {
+	if ( ! current_user_can( 'edit_theme_options' ) ) {
+		wp_die( esc_html__( 'You are not allowed to do this.', 'vertex-freight' ) );
+	}
+	check_admin_referer( 'vf_run_setup' );
+	delete_option( 'vf_setup_failed' );
+	delete_option( 'vf_setup_running' );
+	vf_run_setup_safely( ! empty( $_POST['overwrite'] ) );
+	wp_safe_redirect( admin_url( 'themes.php?page=vf-setup' ) );
+	exit;
+}
+add_action( 'admin_post_vf_run_setup', 'vf_run_setup' );
+
+/**
+ * 301-redirect addresses used by an older theme version to their new pages.
+ */
+function vf_redirect_old_urls() {
+	if ( ! is_404() ) {
+		return;
+	}
+	$map = json_decode( vf_read_file( get_template_directory() . '/inc/redirects.json' ), true );
+	if ( ! is_array( $map ) ) {
+		return;
+	}
+	$uri  = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+	$path = trim( (string) wp_parse_url( $uri, PHP_URL_PATH ), '/' );
+	$base = trim( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ), '/' );
+	if ( '' !== $base && 0 === strpos( $path, $base ) ) {
+		$path = trim( substr( $path, strlen( $base ) ), '/' );
+	}
+	if ( isset( $map[ $path ] ) ) {
+		wp_safe_redirect( vf_url( $map[ $path ] ), 301 );
+		exit;
+	}
+}
+add_action( 'template_redirect', 'vf_redirect_old_urls' );
+
+/* -------------------------------------------------------------------------
+ * Content output
+ * ---------------------------------------------------------------------- */
+
+// Theme pages carry their own HTML layout; stop WordPress adding <p> and <br> tags inside it.
+function vf_maybe_disable_autop( $content ) {
+	if ( is_page() && in_the_loop() && get_post_meta( get_the_ID(), '_vf_managed', true ) ) {
+		remove_filter( 'the_content', 'wpautop' );
+	}
+	return $content;
+}
+add_filter( 'the_content', 'vf_maybe_disable_autop', 1 );
+
+/* -------------------------------------------------------------------------
+ * SEO: titles, descriptions, social tags, structured data
+ * ---------------------------------------------------------------------- */
+
+function vf_seo_plugin_active() {
+	return defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'AIOSEO_VERSION' ) || defined( 'SEOPRESS_VERSION' ) || defined( 'THE_SEO_FRAMEWORK_VERSION' );
+}
+
+function vf_current_id() {
+	return is_singular() ? (int) get_queried_object_id() : 0;
+}
+
+function vf_document_title( $title ) {
+	if ( vf_seo_plugin_active() ) {
+		return $title;
+	}
+	$id = vf_current_id();
+	if ( $id ) {
+		$custom = get_post_meta( $id, '_vf_seo_title', true );
+		if ( $custom ) {
+			return $custom;
+		}
+	}
+	return $title;
+}
+add_filter( 'pre_get_document_title', 'vf_document_title', 20 );
+
+function vf_head() {
+	$assets = get_template_directory_uri() . '/assets';
+	if ( ! has_site_icon() ) {
+		echo '<link rel="icon" href="' . esc_url( $assets . '/favicon-32.png' ) . '" sizes="32x32">' . "\n";
+		echo '<link rel="icon" href="' . esc_url( $assets . '/icon-192.png' ) . '" sizes="192x192">' . "\n";
+		echo '<link rel="apple-touch-icon" href="' . esc_url( $assets . '/apple-touch-icon.png' ) . '">' . "\n";
+	}
+	echo '<meta name="theme-color" content="#1F3149">' . "\n";
+
+	$id = vf_current_id();
+	if ( ! vf_seo_plugin_active() ) {
+		$desc = $id ? (string) get_post_meta( $id, '_vf_desc', true ) : '';
+		if ( '' === $desc ) {
+			$desc = 'Newcastle transport partner for contract logistics, local delivery in Newcastle and Sydney, linehaul and interstate freight. Rigids, semis and B-doubles, 24/7.';
+		}
+		$url   = $id ? get_permalink( $id ) : home_url( '/' );
+		$title = wp_get_document_title();
+		echo '<meta name="description" content="' . esc_attr( $desc ) . '">' . "\n";
+		echo '<meta property="og:type" content="website">' . "\n";
+		echo '<meta property="og:site_name" content="Vertex Freight">' . "\n";
+		echo '<meta property="og:locale" content="en_AU">' . "\n";
+		echo '<meta property="og:title" content="' . esc_attr( $title ) . '">' . "\n";
+		echo '<meta property="og:description" content="' . esc_attr( $desc ) . '">' . "\n";
+		echo '<meta property="og:url" content="' . esc_url( $url ) . '">' . "\n";
+		echo '<meta property="og:image" content="' . esc_url( $assets . '/og-image.jpg' ) . '">' . "\n";
+		echo '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' . "\n";
+		echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
+	}
+
+	// Structured data (LocalBusiness, WebSite, WebPage, Service, Breadcrumbs, FAQ).
+	$home  = untrailingslashit( home_url() );
+	$graph = json_decode( str_replace( array( '{{HOME}}', '{{ASSETS}}' ), array( $home, $assets ), vf_read_file( get_template_directory() . '/inc/site-schema.json' ) ), true );
+	if ( ! is_array( $graph ) ) {
+		$graph = array();
+	}
+	if ( $id ) {
+		$json = (string) get_post_meta( $id, '_vf_schema', true );
+		if ( '' !== $json ) {
+			$nodes = json_decode( str_replace( '{{HOME}}', $home, $json ), true );
+			if ( is_array( $nodes ) ) {
+				$graph = array_merge( $graph, $nodes );
+			}
+		}
+	}
+	if ( $graph ) {
+		echo '<script type="application/ld+json">' . wp_json_encode(
+			array(
+				'@context' => 'https://schema.org',
+				'@graph'   => $graph,
+			),
+			JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG
+		) . '</script>' . "\n";
+	}
+}
+add_action( 'wp_head', 'vf_head', 5 );
+
+/* -------------------------------------------------------------------------
+ * Quote form: [vertex_quote_form]
+ * ---------------------------------------------------------------------- */
+
+function vf_quote_recipient() {
+	return apply_filters( 'vf_quote_recipient', VF_EMAIL );
+}
+
+function vf_quote_form_shortcode() {
+	$msg = '<p class="form-msg" role="status" aria-live="polite"></p>';
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+	$state = isset( $_GET['quote'] ) ? sanitize_key( wp_unslash( $_GET['quote'] ) ) : '';
+	if ( 'sent' === $state ) {
+		$msg = '<p class="form-msg" role="status">' . esc_html( sprintf( 'Thanks, your quote request has been sent. We will be in touch shortly. For urgent jobs call %s.', VF_PHONE ) ) . '</p>';
+	} elseif ( 'invalid' === $state ) {
+		$msg = '<p class="form-msg err" role="alert">' . esc_html__( 'Please fill in your name, phone and a valid email address, then send again.', 'vertex-freight' ) . '</p>';
+	} elseif ( 'error' === $state ) {
+		$msg = '<p class="form-msg err" role="alert">' . esc_html( sprintf( 'Your request could not be sent. Please email %1$s or call %2$s.', vf_quote_recipient(), VF_PHONE ) ) . '</p>';
+	}
+	$tpl = vf_read_file( get_template_directory() . '/inc/quote-form.html' );
+	return str_replace(
+		array( '%%ACTION%%', '%%TS%%', '%%MSG%%' ),
+		array( esc_url( admin_url( 'admin-post.php' ) ), esc_attr( (string) time() ), $msg ),
+		$tpl
+	);
+}
+add_shortcode( 'vertex_quote_form', 'vf_quote_form_shortcode' );
+
+function vf_post_field( $key, $max = 500 ) {
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- public form, protected by honeypot and timing check.
+	if ( ! isset( $_POST[ $key ] ) ) {
+		return '';
+	}
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing
+	return mb_substr( sanitize_text_field( wp_unslash( $_POST[ $key ] ) ), 0, $max );
+}
+
+function vf_handle_quote() {
+	$back = wp_get_referer();
+	if ( ! $back ) {
+		$back = vf_url( 'contact' );
+	}
+	$back = remove_query_arg( 'quote', $back );
+	$back = preg_replace( '/#.*$/', '', $back );
+
+	// Spam checks: hidden field filled in, or form sent within 3 seconds of loading.
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing
+	$ts = isset( $_POST['vf_ts'] ) ? (int) $_POST['vf_ts'] : 0;
+	if ( '' !== vf_post_field( 'website' ) || ( $ts && ( time() - $ts ) < 3 ) ) {
+		wp_safe_redirect( add_query_arg( 'quote', 'sent', $back ) . '#quote' );
+		exit;
+	}
+
+	$name  = vf_post_field( 'name', 120 );
+	$phone = vf_post_field( 'phone', 40 );
+	$email = sanitize_email( vf_post_field( 'email', 160 ) );
+	if ( '' === $name || '' === $phone || ! is_email( $email ) ) {
+		wp_safe_redirect( add_query_arg( 'quote', 'invalid', $back ) . '#quote' );
+		exit;
+	}
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing
+	$freight = isset( $_POST['freight'] ) ? mb_substr( sanitize_textarea_field( wp_unslash( $_POST['freight'] ) ), 0, 3000 ) : '';
+
+	$fields = array(
+		'Name'            => $name,
+		'Company'         => vf_post_field( 'company', 160 ),
+		'Phone'           => $phone,
+		'Email'           => $email,
+		'Service'         => vf_post_field( 'service', 120 ),
+		'Combination'     => vf_post_field( 'combination', 60 ),
+		'Pickup'          => vf_post_field( 'pickup', 200 ),
+		'Delivery'        => vf_post_field( 'delivery', 200 ),
+		'Preferred date'  => vf_post_field( 'date', 20 ),
+		'Approx. weight'  => vf_post_field( 'weight', 80 ),
+		'Freight details' => $freight,
+	);
+	$body = "New quote request from the Vertex Freight website\n\n";
+	foreach ( $fields as $label => $value ) {
+		if ( '' !== $value ) {
+			$body .= $label . ': ' . $value . "\n";
+		}
+	}
+	$subject = sprintf( 'Quote request: %s (%s)', $fields['Service'] ? $fields['Service'] : 'Transport', $name );
+	$sent    = wp_mail( vf_quote_recipient(), $subject, $body, array( 'Reply-To: ' . $email ) );
+
+	wp_safe_redirect( add_query_arg( 'quote', $sent ? 'sent' : 'error', $back ) . '#quote' );
+	exit;
+}
+add_action( 'admin_post_nopriv_vf_quote', 'vf_handle_quote' );
+add_action( 'admin_post_vf_quote', 'vf_handle_quote' );
