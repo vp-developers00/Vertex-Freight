@@ -190,9 +190,9 @@ def map_svg():
         p = [_xy(*q) for q in pts]
         return 'M' + ' L'.join(f'{x} {y}' for x, y in p) + ' Z'
     nx, ny = _xy(151.78, -32.93)
+    bases = [(151.78, -32.93), (151.34, -33.43), (151.17, -32.57), (151.21, -33.87)]  # Newcastle, Central Coast, Singleton, Sydney
     cities = [  # name, lon, lat, label x offset, y offset, anchor
         ('Brisbane', 153.03, -27.47, 16, 8, 'start'),
-        ('Sydney', 151.21, -33.87, 18, 30, 'start'),
         ('Melbourne', 144.96, -37.81, 0, 36, 'middle'),
         ('Adelaide', 138.60, -34.93, -14, 8, 'end'),
         ('Perth', 115.86, -31.95, 14, -10, 'start'),
@@ -204,74 +204,138 @@ def map_svg():
     routes, dots, labels = [], [], []
     for name, lon, lat, dx, dy, anc in cities:
         x, y = _xy(lon, lat)
-        mx, my = (nx + x) / 2, (ny + y) / 2
-        # bow each route away from the coast a little
-        cx, cy = mx - (y - ny) * 0.12, my + (x - nx) * 0.12
-        if name == 'Sydney':
-            cx, cy = mx + 14, my
-        routes.append(f'<path d="M{nx} {ny} Q{round(cx,1)} {round(cy,1)} {x} {y}"/>')
+        for k, (blon, blat) in enumerate(bases):
+            bx, by = _xy(blon, blat)
+            mx, my = (bx + x) / 2, (by + y) / 2
+            bow = 0.09 + 0.035 * k  # each start point bows a little differently, so the routes fan out
+            cx, cy = mx - (y - by) * bow, my + (x - bx) * bow
+            routes.append(f'<path d="M{bx} {by} Q{round(cx,1)} {round(cy,1)} {x} {y}"/>')
         dots.append(f'<circle cx="{x}" cy="{y}" r="7"/>')
         labels.append(f'<text x="{x+dx}" y="{y+dy}" text-anchor="{anc}">{name}</text>')
-    return (f'<svg class="ausmap" viewBox="0 0 1010 790" role="img" aria-label="Map of Australia showing Vertex Freight routes from Newcastle to Brisbane, Sydney, Melbourne, Adelaide, Perth, Darwin, the Bowen Basin, Coffs Harbour and Dubbo">'
+    starts = ''.join(f'<circle class="start" cx="{_xy(lo, la)[0]}" cy="{_xy(lo, la)[1]}" r="6"/>' for lo, la in bases[1:])
+    sx, sy = _xy(151.21, -33.87)
+    legend = ('<g class="legend"><circle class="home" cx="40" cy="712" r="9"/><text x="60" y="719">Newcastle truck base</text>'
+              '<circle class="start" cx="40" cy="748" r="7"/><text x="60" y="755">Trips also start from Central Coast, Singleton and Sydney</text></g>')
+    return (f'<svg class="ausmap" viewBox="0 0 1010 790" role="img" aria-label="Map of Australia. Vertex Freight trucks are based in Newcastle and trips also start from the Central Coast, Singleton and Sydney, with routes to Brisbane, Melbourne, Adelaide, Perth, Darwin, the Bowen Basin, Coffs Harbour and Dubbo">'
             f'<path class="land" d="{path(_COAST)} {path(_TAS)}"/>'
             f'<g class="routes">{"".join(routes)}</g>'
             f'<g class="dots">{"".join(dots)}</g>'
-            f'<g class="labels">{"".join(labels)}</g>'
+            f'<g class="starts">{starts}</g>'
+            f'<g class="labels">{"".join(labels)}<text x="{sx+18}" y="{sy+30}" text-anchor="start">Sydney</text></g>'
             f'<circle class="home-ring" cx="{nx}" cy="{ny}" r="22"/><circle class="home" cx="{nx}" cy="{ny}" r="11"/>'
             f'<text class="home-label" x="{nx+30}" y="{ny+6}" text-anchor="start">Newcastle</text>'
-            '</svg>')
+            f'{legend}</svg>')
 
 
-# --- NSW map: truck base, trip start points and regional runs ---------------
-_NSW_COAST = [(153.57, -28.6), (153.64, -28.64), (153.59, -28.87), (153.40, -29.43), (153.27, -29.93), (153.14, -30.30),
-              (153.02, -30.65), (153.06, -30.88), (152.92, -31.43), (152.76, -31.84), (152.53, -32.18), (152.52, -32.44),
-              (152.18, -32.72), (151.98, -32.80), (151.78, -32.93), (151.66, -33.09), (151.56, -33.29), (151.44, -33.45),
-              (151.33, -33.58), (151.29, -33.83), (151.23, -34.00), (151.15, -34.10), (150.92, -34.40), (150.86, -34.67),
-              (150.75, -35.05), (150.60, -35.40)]
+# --- NSW map: four start points and every area we serve ----------------------
+NSW_BASES = [  # key, name, lon, lat, label dx, dy, anchor
+    ('newcastle', 'Newcastle', 151.78, -32.93, 15, 6, 'start'),
+    ('central-coast', 'Central Coast', 151.34, -33.43, -13, 5, 'end'),
+    ('singleton', 'Singleton', 151.17, -32.57, -12, -6, 'end'),
+    ('sydney', 'Sydney', 151.21, -33.87, -13, 8, 'end'),
+]
+NSW_DESTS = [  # name, lon, lat, label dx, dy, anchor
+    ('Moree', 149.84, -29.47, -11, 5, 'end'), ('Narrabri', 149.78, -30.32, -11, 5, 'end'),
+    ('Armidale', 151.67, -30.51, 11, 5, 'start'), ('Coffs Harbour', 153.11, -30.30, 0, -13, 'middle'),
+    ('Gunnedah', 150.25, -30.98, -11, 5, 'end'), ('Tamworth', 150.93, -31.09, 11, 5, 'start'),
+    ('Port Macquarie', 152.91, -31.43, -11, 5, 'end'), ('Dubbo', 148.60, -32.25, -11, 5, 'end'),
+    ('Mudgee', 149.59, -32.60, -11, 5, 'end'), ('Muswellbrook', 150.89, -32.27, -11, -2, 'end'),
+    ('Parkes', 148.18, -33.14, -11, 5, 'end'), ('Orange', 149.10, -33.28, 11, 5, 'start'),
+    ('Goulburn', 149.72, -34.75, 11, 5, 'start'), ('Canberra', 149.13, -35.28, -11, 5, 'end'),
+    ('Wagga Wagga', 147.37, -35.12, 0, -12, 'middle'), ('Albury', 146.92, -36.08, 11, 5, 'start'),
+]
+NSW_LOCAL = [('Maitland', 151.55, -32.73), ('Cessnock', 151.35, -32.83), ('Lake Macquarie', 151.59, -33.01),
+             ('Port Stephens', 152.14, -32.72), ('Denman', 150.69, -32.39), ('Wyong', 151.42, -33.28)]
+NSW_OUT = [  # interstate exits: name, anchor point, arrow tip, label x, y, anchor
+    ('Brisbane and Queensland', (152.55, -28.45), (152.55, -28.0), 0, 0, 'end'),
+    ('Adelaide, Perth and the NT', (146.75, -31.6), (146.3, -31.6), 0, 0, 'start'),
+    ('Melbourne and Victoria', (147.55, -36.3), (147.55, -36.62), 0, 0, 'start'),
+]
+_NSW_COAST = [(153.43, -28.0), (153.55, -28.17), (153.64, -28.64), (153.59, -28.87), (153.40, -29.43), (153.27, -29.93),
+              (153.14, -30.30), (153.02, -30.65), (153.06, -30.88), (152.92, -31.43), (152.76, -31.84), (152.53, -32.18),
+              (152.52, -32.44), (152.18, -32.72), (151.98, -32.80), (151.78, -32.93), (151.66, -33.09), (151.56, -33.29),
+              (151.44, -33.45), (151.33, -33.58), (151.29, -33.83), (151.23, -34.00), (151.15, -34.10), (150.92, -34.40),
+              (150.86, -34.67), (150.75, -35.05), (150.60, -35.40), (150.18, -35.71), (150.15, -35.91), (150.13, -36.22),
+              (150.07, -36.43), (150.0, -36.62)]
+_NSW_QLD = [(153.55, -28.17), (152.95, -28.25), (152.45, -28.35), (151.95, -28.60), (151.40, -28.90), (151.0, -28.95),
+            (150.55, -28.65), (150.0, -28.60), (149.4, -28.70), (148.9, -28.99), (146.3, -28.99)]
+_NSW_VIC = [(146.3, -35.98), (146.6, -36.02), (146.92, -36.10), (147.3, -36.05), (147.75, -36.02), (148.05, -36.15),
+            (148.2, -36.62)]
+NSW_W, NSW_H = 540, 708
 
 
 def _nxy(lon, lat):
-    return round((lon - 147.4) * 78, 1), round((-lat - 28.6) * 92, 1)
+    return round((lon - 146.3) * 70, 1), round((-lat - 28.0) * 82, 1)
 
 
 def nsw_map_svg():
-    W, H = 546, 626
-    land = [(147.2, -28.4), (153.6, -28.4)] + _NSW_COAST + [(150.5, -35.6), (147.2, -35.6)]
+    W, H = NSW_W, NSW_H
+    land = [(146.0, -27.8), (153.5, -27.8)] + _NSW_COAST + [(149.9, -36.9), (146.0, -36.9)]
     pts = ' L'.join('%s %s' % _nxy(*q) for q in land)
-    hx, hy = _nxy(151.78, -32.93)
-    starts = [('Singleton', 151.17, -32.57, -16, -2, 'end'), ('Central Coast', 151.34, -33.43, -16, 6, 'end'), ('Sydney', 151.21, -33.87, -16, 10, 'end')]
-    dests = [('Dubbo', 148.60, -32.25, 0, 30, 'middle'), ('Coffs Harbour', 153.11, -30.30, -16, 6, 'end')]
-    routes, marks, labels = [], [], []
-    for name, lon, lat, dx, dy, anc in dests + starts:
+    line = lambda ps: 'M' + ' L'.join('%s %s' % _nxy(*q) for q in ps)
+    targets = [(n, lo, la) for n, lo, la, *_ in NSW_DESTS] + [(n, a[0], a[1]) for n, a, *_ in NSW_OUT]
+    groups = []
+    for k, (key, name, blon, blat, *_rest) in enumerate(NSW_BASES):
+        bx, by = _nxy(blon, blat)
+        paths = []
+        for _, lon, lat in targets:
+            x, y = _nxy(lon, lat)
+            mx, my = (bx + x) / 2, (by + y) / 2
+            bow = 0.06 + 0.05 * k
+            cx, cy = mx - (y - by) * bow, my + (x - bx) * bow
+            paths.append(f'<path d="M{bx} {by} Q{round(cx, 1)} {round(cy, 1)} {x} {y}"/>')
+        groups.append(f'<g class="r r-{key}" data-base="{key}">{"".join(paths)}</g>')
+    dests = ''.join(f'<circle class="dest" cx="{_nxy(lo, la)[0]}" cy="{_nxy(lo, la)[1]}" r="5.5"/>' for _, lo, la, *_ in NSW_DESTS)
+    local = ''.join(f'<circle class="local" cx="{_nxy(lo, la)[0]}" cy="{_nxy(lo, la)[1]}" r="3.6"/>' for _, lo, la in NSW_LOCAL)
+    labels = ''.join(f'<text x="{round(_nxy(lo, la)[0] + dx, 1)}" y="{round(_nxy(lo, la)[1] + dy, 1)}" text-anchor="{anc}">{n}</text>'
+                     for n, lo, la, dx, dy, anc in NSW_DESTS)
+    psx, psy = _nxy(152.14, -32.72)
+    labels += f'<text class="small" x="{psx + 8}" y="{psy - 7}">Port Stephens</text>'
+    arrows = ''
+    for name, a, tip, *_ in NSW_OUT:
+        ax, ay = _nxy(*a)
+        tx, ty = _nxy(*tip)
+        arrows += f'<path class="exit" d="M{ax} {ay} L{tx} {ty}" marker-end="url(#nsw-arrow)"/>'
+    ex = {n: _nxy(*a) for n, a, *_ in NSW_OUT}
+    arrow_labels = (f'<text class="exit-label" x="{ex["Brisbane and Queensland"][0] - 10}" y="{ex["Brisbane and Queensland"][1] - 6}" text-anchor="end">To Brisbane and Queensland</text>'
+                    f'<text class="exit-label" x="{ex["Adelaide, Perth and the NT"][0] + 2}" y="{ex["Adelaide, Perth and the NT"][1] - 12}">To Adelaide, Perth</text>'
+                    f'<text class="exit-label" x="{ex["Adelaide, Perth and the NT"][0] + 2}" y="{ex["Adelaide, Perth and the NT"][1] + 22}">and the NT</text>'
+                    f'<text class="exit-label" x="{ex["Melbourne and Victoria"][0] + 10}" y="{ex["Melbourne and Victoria"][1] + 4}">To Melbourne and Victoria</text>')
+    bases = ''
+    blabels = ''
+    for key, name, lon, lat, dx, dy, anc in NSW_BASES:
         x, y = _nxy(lon, lat)
-        if (name, lon, lat, dx, dy, anc) in dests:
-            mx, my = (hx + x) / 2, (hy + y) / 2
-            cx, cy = mx - (y - hy) * 0.18, my + (x - hx) * 0.18
-            routes.append(f'<path d="M{hx} {hy} Q{round(cx, 1)} {round(cy, 1)} {x} {y}"/>')
-        labels.append(f'<text x="{round(x + dx, 1)}" y="{round(y + dy, 1)}" text-anchor="{anc}">{name}</text>')
-    for name, lon, lat, *_ in dests:
-        x, y = _nxy(lon, lat)
-        marks.append(f'<circle class="dest" cx="{x}" cy="{y}" r="7"/>')
-    for name, lon, lat, *_ in starts:
-        x, y = _nxy(lon, lat)
-        marks.append(f'<circle class="start" cx="{x}" cy="{y}" r="8.5"/>')
-    lx, ly = 24, H - 92
-    legend = (f'<g class="legend"><rect x="{lx - 10}" y="{ly - 24}" width="232" height="104" rx="8"/>'
-              f'<circle class="home" cx="{lx + 6}" cy="{ly}" r="7"/><text x="{lx + 24}" y="{ly + 5}">Truck base</text>'
-              f'<circle class="start" cx="{lx + 6}" cy="{ly + 28}" r="7"/><text x="{lx + 24}" y="{ly + 33}">Trips can also start here</text>'
-              f'<circle class="dest" cx="{lx + 6}" cy="{ly + 56}" r="6"/><text x="{lx + 24}" y="{ly + 61}">Regional deliveries</text></g>')
-    ox, oy = _nxy(153.0, -34.6)
-    rx, ry = _nxy(147.75, -31.0)
-    return (f'<svg class="nswmap" viewBox="0 0 {W} {H}" role="img" aria-label="Map of New South Wales. Vertex Freight trucks are based in Newcastle. '
-            f'Trips can also start from the Central Coast, Singleton or Sydney. Regional deliveries include Dubbo and Coffs Harbour.">'
-            f'<defs><clipPath id="nsw-clip"><rect x="0" y="0" width="{W}" height="{H}" rx="14"/></clipPath></defs>'
+        if key == 'newcastle':
+            bases += f'<circle class="home-ring" cx="{x}" cy="{y}" r="15"/>'
+        bases += f'<circle class="base b-{key}" cx="{x}" cy="{y}" r="{9 if key == "newcastle" else 7.5}"/>'
+        blabels += f'<text class="base-label" x="{round(x + dx, 1)}" y="{round(y + dy, 1)}" text-anchor="{anc}">{name}</text>'
+    qx, qy = _nxy(148.0, -28.6)
+    vx, vy = _nxy(149.2, -36.42)
+    rx, ry = _nxy(147.1, -34.15)
+    ox, oy = _nxy(152.7, -35.6)
+    return (f'<svg class="nswmap" viewBox="0 0 {W} {H}" role="img" aria-label="Map of New South Wales. Trips start from Newcastle, where the trucks are based, '
+            f'or from the Central Coast, Singleton or Sydney. From any of the four, we deliver to the Hunter, Lake Macquarie, Port Stephens, the Central Coast, Sydney, '
+            f'Port Macquarie, Coffs Harbour, Armidale, Tamworth, Gunnedah, Narrabri, Moree, Dubbo, Mudgee, Orange, Parkes, Goulburn, Canberra, Wagga Wagga and Albury, '
+            f'and interstate to Queensland, Victoria, South Australia, Western Australia and the Northern Territory.">'
+            f'<defs><clipPath id="nsw-clip"><rect x="0" y="0" width="{W}" height="{H}" rx="14"/></clipPath>'
+            f'<marker id="nsw-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z"/></marker></defs>'
             f'<g clip-path="url(#nsw-clip)"><rect class="sea" x="0" y="0" width="{W}" height="{H}"/>'
-            f'<path class="land" d="M{pts} Z"/></g>'
-            f'<text class="region" x="{rx}" y="{ry}">NEW SOUTH WALES</text>'
+            f'<path class="land" d="M{pts} Z"/>'
+            f'<path class="border" d="{line(_NSW_QLD)}"/><path class="border" d="{line(_NSW_VIC)}"/></g>'
+            f'<text class="state" x="{qx}" y="{qy}">QLD</text><text class="state" x="{vx}" y="{vy}">VIC</text>'
+            f'<text class="region" x="{rx}" y="{ry}">NSW</text>'
             f'<text class="ocean" x="{ox}" y="{oy}" text-anchor="middle">Tasman Sea</text>'
-            f'<g class="routes">{"".join(routes)}</g>'
-            f'<g class="marks">{"".join(marks)}</g>'
-            f'<circle class="home-ring" cx="{hx}" cy="{hy}" r="19"/><circle class="home" cx="{hx}" cy="{hy}" r="10"/>'
-            f'<g class="labels">{"".join(labels)}</g>'
-            f'<text class="home-label" x="{hx + 24}" y="{hy + 8}">Newcastle</text>'
-            f'{legend}</svg>')
+            f'<g class="routes">{"".join(groups)}</g>'
+            f'<g class="exits">{arrows}</g>'
+            f'<g class="marks">{local}{dests}</g>'
+            f'<g class="labels">{labels}{arrow_labels}</g>'
+            f'<g class="bases">{bases}{blabels}</g>'
+            '</svg>')
+
+
+def nsw_map_controls():
+    chips = ''.join(f'<button type="button" class="map-chip" data-base="{key}" aria-pressed="false"><i class="b-{key}"></i>{name}</button>'
+                    for key, name, *_ in NSW_BASES)
+    return ('<div class="map-chips" role="group" aria-label="Show trips starting from">'
+            '<span>Show trips from</span><button type="button" class="map-chip" data-base="all" aria-pressed="true">All four</button>'
+            f'{chips}</div>')

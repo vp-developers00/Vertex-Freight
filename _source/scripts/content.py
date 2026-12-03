@@ -1,5 +1,5 @@
 """All page content for vertexfreight.com.au. Links use [[slug]] tokens ('' = home)."""
-from svg import icon, chevrons_bg, truck_svg, combo_svg, map_svg, nsw_map_svg
+from svg import icon, chevrons_bg, truck_svg, combo_svg, map_svg, nsw_map_svg, nsw_map_controls
 
 SITE = {
     'name': 'Vertex Freight',
@@ -664,9 +664,10 @@ f'''<section class="band band-deep"><div class="wrap map-grid"><div class="map-f
 {checklist(['Open 24 hours, 7 days', 'Local delivery across Newcastle and Sydney', 'Linehaul, interstate and point-to-point runs Australia-wide'], 'checks checks-light')}</div></div></section>''',
 f'''<section class="band band-tint"><div class="wrap map-grid map-grid-nsw"><div class="map-copy">
 <h2>Four places to start a trip</h2>
-<p>Our trucks are based in Newcastle. To give you a wider service, trips can also start from the Central Coast, Singleton or Sydney, so we can plan the run around where your freight actually is.</p>
-{checklist(['Start a trip from Newcastle, the Central Coast, Singleton or Sydney', 'Regular regional deliveries to Dubbo, Coffs Harbour, Singleton and the Central Coast', 'Linehaul, interstate and point-to-point runs from any of these start points'])}
-<a class="btn btn-primary" href="[[contact]]">Get a quote</a></div><div class="map-fig">{nsw_map_svg()}</div></div></section>''',
+<p>Our trucks are based in Newcastle. To give you a wider service, trips can also start from the Central Coast, Singleton or Sydney, and from any of the four we deliver to every area on this page.</p>
+{checklist(['Start a trip from Newcastle, the Central Coast, Singleton or Sydney', 'Deliver from any start point to the Hunter, the Central Coast, Sydney and regional NSW', 'Interstate runs to Queensland, Victoria, South Australia, Western Australia and the NT'])}
+<p class="small">Use the buttons above the map to see the trips from each start point. The small dots near Newcastle are Maitland, Cessnock, Lake Macquarie, Port Stephens, Denman and Wyong.</p>
+<a class="btn btn-primary" href="[[contact]]">Get a quote</a></div><div class="map-fig">{nsw_map_controls()}{nsw_map_svg()}</div></div></section>''',
 two_col(f'''<h2>Newcastle and the Hunter</h2>
 <p>Our home ground for <a href="[[local-delivery]]">local delivery</a>: Newcastle, Lake Macquarie, Maitland, Cessnock and Port Stephens, including the industrial areas of Beresfield, Thornton, Tomago, Kooragang, Mayfield and Cardiff, and the Port of Newcastle. In the Hunter Valley we serve Singleton, Muswellbrook, Denman and Upper Hunter mine sites.</p>
 <h2>Sydney and the Central Coast</h2>

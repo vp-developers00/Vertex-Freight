@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'VF_VERSION', '1.2.8' );
+define( 'VF_VERSION', '1.2.9' );
 // Last release that changed page content. Code-only releases don't ask you to update pages.
 define( 'VF_CONTENT_VERSION', '1.2.1' );
 define( 'VF_PHONE', '0470 388 214' );
@@ -604,6 +604,20 @@ function vf_migrate_128() {
 	update_option( 'vf_migrated_128', VF_VERSION . ': ' . implode( ', ', $done ), false );
 }
 add_action( 'init', 'vf_migrate_128', 125 );
+
+/**
+ * 1.2.9: maps show trips from all four start points (Newcastle, Central Coast, Singleton, Sydney)
+ * to every area served. Refreshes the home and areas pages once.
+ */
+function vf_migrate_129() {
+	if ( get_option( 'vf_migrated_129' ) || ! get_option( 'vf_setup_version' ) ) {
+		return;
+	}
+	update_option( 'vf_migrated_129', 'running', false );
+	$done = vf_refresh_pages( array( 'home', 'areas-we-serve' ) );
+	update_option( 'vf_migrated_129', VF_VERSION . ': ' . implode( ', ', $done ), false );
+}
+add_action( 'init', 'vf_migrate_129', 126 );
 
 function vf_admin_menu() {
 	add_theme_page( __( 'Vertex Freight setup', 'vertex-freight' ), __( 'Vertex Freight setup', 'vertex-freight' ), 'edit_theme_options', 'vf-setup', 'vf_setup_page' );

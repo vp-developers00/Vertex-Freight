@@ -4,7 +4,7 @@ Theme URI: https://vertexfreight.com.au
 Author: Vertex Freight Pty Ltd
 Author URI: https://vertexfreight.com.au
 Description: Custom theme for Vertex Freight. When activated it creates every website page (home, about, careers, services incl. contract logistics and local delivery, fleet, safety, areas we serve, FAQs, contact), sets the home page and permalinks, adds the quote form and outputs SEO titles, meta descriptions and structured data. Re-run setup any time from Appearance > Vertex Freight setup.
-Version: 1.2.8
+Version: 1.2.9
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
@@ -222,24 +222,44 @@ ul.checks{list-style:none;padding:0;margin:0 0 1.3em}
 .ausmap .home{fill:var(--sky)}
 .ausmap .home-ring{fill:none;stroke:var(--sky);stroke-width:3;opacity:.55}
 .ausmap .home-label{fill:#fff;font:700 30px var(--fh)}
+.ausmap .routes path{stroke-width:2.6;opacity:.75}
+.ausmap .starts circle{fill:var(--deep);stroke:var(--sky);stroke-width:3}
+.ausmap .legend text{fill:#C9D6E6;font:500 19px var(--fb)}
+.ausmap .legend .start{fill:var(--deep);stroke:var(--sky);stroke-width:3}
 @keyframes vf-flow{to{stroke-dashoffset:-32}}
 @media (prefers-reduced-motion:reduce){.ausmap .routes path{animation:none}}
-.map-grid-nsw{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.nswmap{display:block;width:100%;height:auto;max-width:560px;margin-inline:auto}
+.map-grid-nsw{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.map-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.map-chips>span{flex-basis:100%;font-size:14px;font-weight:600;color:var(--muted)}
+.map-chip{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border:1.5px solid #BFCBDA;border-radius:999px;background:#fff;color:var(--ink);font:600 14px var(--fb);cursor:pointer}
+.map-chip i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.map-chip[aria-pressed="true"]{border-color:var(--deep);background:var(--deep);color:#fff}
+.map-chip:hover{border-color:var(--steel)}
+.b-newcastle{--c:#3F6FA8}.b-central-coast{--c:#2C8790}.b-singleton{--c:#B5761E}.b-sydney{--c:#7655B3}
+.map-chip i{background:var(--c)}
+.nswmap{display:block;width:100%;height:auto;max-width:600px;margin-inline:auto}
 .nswmap .sea{fill:#DCE7F4}
 .nswmap .land{fill:#fff;stroke:#9FB3CA;stroke-width:1.5;stroke-linejoin:round}
-.nswmap .region{fill:#D3DDE9;font:700 22px var(--fh);letter-spacing:.08em}
-.nswmap .ocean{fill:#7C97B8;font:italic 600 15px var(--fb)}
-.nswmap .routes path{fill:none;stroke:var(--steel);stroke-width:3;stroke-dasharray:8 6;stroke-linecap:round;animation:vf-flow 1.6s linear infinite}
-.nswmap .dest{fill:var(--deep)}
-.nswmap .start{fill:#fff;stroke:var(--steel);stroke-width:3.5}
-.nswmap .home{fill:var(--sky);stroke:var(--deep);stroke-width:3}
-.nswmap .home-ring{fill:none;stroke:var(--steel);stroke-width:2.5;opacity:.6}
-.nswmap .labels text{fill:var(--ink);font:600 17px var(--fb);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
-.nswmap .home-label{fill:var(--ink);font:700 22px var(--fh);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
-.nswmap .legend rect{fill:#fff;stroke:var(--line)}
-.nswmap .legend text{fill:var(--body);font:500 14.5px var(--fb)}
-@media (prefers-reduced-motion:reduce){.nswmap .routes path{animation:none}}
+.nswmap .border{fill:none;stroke:#B8C6D6;stroke-width:1.5;stroke-dasharray:6 5}
+.nswmap .state{fill:#B8C6D6;font:700 18px var(--fh);letter-spacing:.08em}
+.nswmap .region{fill:#D6DFEA;font:700 34px var(--fh);letter-spacing:.1em}
+.nswmap .ocean{fill:#7C97B8;font:italic 600 14px var(--fb)}
+.nswmap .r path{fill:none;stroke-width:1.4;stroke-linecap:round;opacity:.38;transition:opacity .2s,stroke-width .2s}
+.nswmap .r-newcastle path{stroke:#3F6FA8}.nswmap .r-central-coast path{stroke:#2C8790}.nswmap .r-singleton path{stroke:#B5761E}.nswmap .r-sydney path{stroke:#7655B3}
+.nswmap[data-active] .r path{opacity:.05}
+.nswmap[data-active="newcastle"] .r-newcastle path,.nswmap[data-active="central-coast"] .r-central-coast path,
+.nswmap[data-active="singleton"] .r-singleton path,.nswmap[data-active="sydney"] .r-sydney path{opacity:1;stroke-width:2.4;stroke-dasharray:7 5;animation:vf-flow 1.6s linear infinite}
+.nswmap .exit{stroke:var(--deep);stroke-width:2.5;fill:none}
+.nswmap marker path{fill:var(--deep)}
+.nswmap .dest{fill:var(--deep);stroke:#fff;stroke-width:2}
+.nswmap .local{fill:var(--slate);stroke:#fff;stroke-width:1.5}
+.nswmap .base{fill:var(--c);stroke:#fff;stroke-width:3}
+.nswmap .home-ring{fill:none;stroke:#3F6FA8;stroke-width:2.5;opacity:.5}
+.nswmap .labels text{fill:var(--ink);font:600 13.5px var(--fb);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.nswmap .labels .small{font-size:12px;fill:var(--body)}
+.nswmap .exit-label{font-weight:700!important;fill:var(--deep)!important;font-size:13px!important}
+.nswmap .base-label{fill:var(--ink);font:700 15.5px var(--fh);paint-order:stroke;stroke:#fff;stroke-width:4.5px;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){.nswmap .r path{animation:none!important}}
 @media (max-width:860px){.map-grid-nsw{grid-template-columns:1fr}}
 .map-copy p{font-size:1.08rem}
 @media (max-width:860px){.map-grid{grid-template-columns:1fr}.map-fig{max-width:520px}}

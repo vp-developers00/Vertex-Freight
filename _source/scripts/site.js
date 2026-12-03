@@ -29,6 +29,19 @@
     ['pointerdown', 'keydown', 'input', 'touchstart'].forEach(function (ev) { fm.addEventListener(ev, mark, { passive: true }); });
   });
 
+  // NSW map: highlight the trips from one start point.
+  Array.prototype.forEach.call(document.querySelectorAll('.map-chips'), function (group) {
+    var map = group.parentNode.querySelector('.nswmap');
+    if (!map) return;
+    group.addEventListener('click', function (e) {
+      var btn = e.target.closest('.map-chip');
+      if (!btn) return;
+      var base = btn.getAttribute('data-base');
+      if (base === 'all') map.removeAttribute('data-active'); else map.setAttribute('data-active', base);
+      Array.prototype.forEach.call(group.querySelectorAll('.map-chip'), function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+    });
+  });
+
   // Prefill the quote form when a visitor arrives from one of the free tools.
   var qf = document.querySelector('form.quote-form');
   if (qf && window.URLSearchParams) {
