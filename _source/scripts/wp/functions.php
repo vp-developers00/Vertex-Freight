@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'VF_VERSION', '1.3.1' );
+define( 'VF_VERSION', '1.3.2' );
 // Last release that changed page content. Code-only releases don't ask you to update pages.
 define( 'VF_CONTENT_VERSION', '1.2.1' );
 define( 'VF_PHONE', '0470 388 214' );
@@ -1088,12 +1088,145 @@ function vf_handle_quote() {
 		'From: Vertex Freight Website <' . $from . '>',
 		'Reply-To: ' . ( '' !== $reply_name ? $reply_name . ' <' . $email . '>' : $email ),
 	);
-	$sent       = wp_mail( vf_quote_recipient(), $subject, $body, $headers );
+	// Branded HTML email, with the plain-text version inside it for mail apps that cannot show HTML.
+	$html      = vf_quote_email_html( $fields, $back, $score >= 2 ? $reasons : array() );
+	$headers[] = 'Content-Type: text/html; charset=UTF-8';
+	$alt       = function ( $phpmailer ) use ( $body ) {
+		$phpmailer->AltBody = $body;
+	};
+	add_action( 'phpmailer_init', $alt );
+	$sent = wp_mail( vf_quote_recipient(), $subject, $html, $headers );
+	remove_action( 'phpmailer_init', $alt );
 
 	wp_safe_redirect( add_query_arg( 'quote', $sent ? 'sent' : 'error', $back ) . '#quote' );
 	exit;
 }
 add_action( 'admin_post_nopriv_vf_quote', 'vf_handle_quote' );
+
+/**
+ * The quote request email, laid out for mail apps (tables and inline styles only).
+ * Every value from the form is escaped. $warn holds spam-check reasons when the request looked doubtful.
+ */
+function vf_quote_email_html( $f, $page, $warn = array() ) {
+	$e     = function ( $v ) {
+		return esc_html( (string) $v );
+	};
+	$navy  = '#1C2E47';
+	$steel = '#5882B6';
+	$ink   = '#14202F';
+	$muted = '#5D6B7E';
+	$line  = '#E3E9F1';
+	$font  = "font-family:Arial,Helvetica,sans-serif;";
+	$logo  = get_template_directory_uri() . '/assets/vertex-freight-logo-white.png';
+
+	$date = $f['Preferred date'];
+	$d    = $date ? DateTime::createFromFormat( 'Y-m-d', $date ) : false;
+	if ( $d ) {
+		$date = $d->format( 'D j M Y' );
+	}
+	$tel     = preg_replace( '/[^0-9+]/', '', $f['Phone'] );
+	$first   = trim( strtok( $f['Name'], ' ' ) );
+	$subject = 'Re: Your transport quote request' . ( $f['Service'] ? ' (' . $f['Service'] . ')' : '' );
+	$mailto  = 'mailto:' . $f['Email'] . '?subject=' . rawurlencode( $subject ) . '&body=' . rawurlencode( 'Hi ' . $first . ",\n\n" );
+	$route   = '';
+	if ( $f['Pickup'] && $f['Delivery'] ) {
+		$place = function ( $p ) {
+			return false === stripos( $p, 'australia' ) ? $p . ', Australia' : $p;
+		};
+		$route = 'https://www.google.com/maps/dir/?api=1&origin=' . rawurlencode( $place( $f['Pickup'] ) ) . '&destination=' . rawurlencode( $place( $f['Delivery'] ) );
+	}
+
+	$btn = function ( $href, $label, $primary ) use ( $font, $navy ) {
+		$style = $primary ? "background:$navy;color:#ffffff;border:2px solid $navy;" : "background:#ffffff;color:$navy;border:2px solid #C5D2E2;";
+		return '<a href="' . esc_url( $href, array( 'tel', 'mailto', 'https' ) ) . '" style="' . $style . $font . 'display:inline-block;font-size:15px;font-weight:bold;line-height:20px;padding:11px 18px;border-radius:6px;text-decoration:none;margin:0 8px 8px 0;">' . esc_html( $label ) . '</a>';
+	};
+	$row = function ( $label, $value, $html = false ) use ( $e, $font, $ink, $muted, $line ) {
+		if ( '' === (string) $value ) {
+			return '';
+		}
+		return '<tr><td class="lbl" style="' . $font . "padding:10px 12px 10px 0;border-bottom:1px solid $line;color:$muted;font-size:14px;width:150px;vertical-align:top;\">" . $e( $label ) . '</td>'
+			. '<td style="' . $font . "padding:10px 0;border-bottom:1px solid $line;color:$ink;font-size:15px;font-weight:bold;vertical-align:top;\">" . ( $html ? $value : $e( $value ) ) . '</td></tr>';
+	};
+	$section = function ( $title, $rows ) use ( $font, $steel ) {
+		if ( '' === $rows ) {
+			return '';
+		}
+		return '<tr><td class="px" style="padding:22px 32px 0;"><p style="' . $font . "margin:0 0 4px;font-size:13px;font-weight:bold;letter-spacing:.06em;color:$steel;\">" . esc_html( strtoupper( $title ) ) . '</p>'
+			. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">' . $rows . '</table></td></tr>';
+	};
+	$link = function ( $href, $text ) use ( $steel ) {
+		return '<a href="' . esc_url( $href, array( 'tel', 'mailto', 'https', 'http' ) ) . '" style="color:' . $steel . ';text-decoration:underline;">' . esc_html( $text ) . '</a>';
+	};
+
+	// Freight details keep their line breaks. Only links back to this website (such as a shared load plan) are made clickable.
+	$freight = nl2br( esc_html( $f['Freight details'] ) );
+	$host    = preg_quote( (string) wp_parse_url( home_url(), PHP_URL_HOST ), '~' );
+	$freight = preg_replace_callback(
+		'~https?://(?:www\.)?' . $host . '[^\s<]*~i',
+		function ( $m ) use ( $steel ) {
+			$url  = html_entity_decode( $m[0] );
+			$text = false !== strpos( $url, '#plan=' ) ? 'Open the load plan' : $m[0];
+			return '<a href="' . esc_url( $url ) . '" style="color:' . $steel . ';font-weight:bold;">' . ( false !== strpos( $url, '#plan=' ) ? esc_html( $text ) : $text ) . '</a>';
+		},
+		$freight
+	);
+
+	$alert = '';
+	if ( $warn ) {
+		$alert = '<tr><td class="px" style="padding:20px 32px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="' . $font . 'background:#FFF4DC;border:1px solid #F0C36D;border-radius:8px;padding:12px 14px;color:#6B4A0E;font-size:14px;line-height:20px;">'
+			. '<strong>This request could be spam.</strong> Check it before replying. Reason: ' . esc_html( implode( ', ', $warn ) ) . '.</td></tr></table></td></tr>';
+	}
+
+	$buttons = ( $tel ? $btn( 'tel:' . $tel, 'Call ' . ( $first ? $first : 'customer' ), true ) : '' )
+		. $btn( $mailto, 'Reply by email', false )
+		. ( $route ? $btn( $route, 'Route in Google Maps', false ) : '' );
+
+	$route_block = '';
+	if ( $f['Pickup'] || $f['Delivery'] ) {
+		$cell = function ( $label, $value ) use ( $e, $font, $ink, $muted ) {
+			return '<td class="rc" width="50%" style="' . $font . 'vertical-align:top;padding:14px 16px;"><p style="margin:0 0 4px;font-size:13px;color:' . $muted . ';">' . $label . '</p>'
+				. '<p style="margin:0;font-size:17px;line-height:23px;font-weight:bold;color:' . $ink . ';">' . ( '' !== $value ? $e( $value ) : '<span style="color:' . $muted . ';font-weight:normal;">Not given</span>' ) . '</p></td>';
+		};
+		$route_block = '<tr><td class="px" style="padding:22px 32px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F1F5FA;border-radius:8px;"><tr>'
+			. $cell( 'Pickup', $f['Pickup'] ) . $cell( 'Delivery', $f['Delivery'] ) . '</tr></table></td></tr>';
+	}
+
+	$customer = $row( 'Name', $f['Name'] ) . $row( 'Company', $f['Company'] )
+		. $row( 'Phone', $tel ? $link( 'tel:' . $tel, $f['Phone'] ) : '', true )
+		. $row( 'Email', $link( 'mailto:' . $f['Email'], $f['Email'] ), true );
+	$job      = $row( 'Service', $f['Service'] ) . $row( 'Combination', $f['Combination'] ) . $row( 'Trailer', $f['Trailer'] )
+		. $row( 'Preferred date', $date ) . $row( 'Approx. weight', $f['Approx. weight'] );
+	$details  = '' !== $f['Freight details']
+		? '<tr><td class="px" style="padding:22px 32px 0;"><p style="' . $font . "margin:0 0 8px;font-size:13px;font-weight:bold;letter-spacing:.06em;color:$steel;\">WHAT THEY ARE MOVING</p>"
+			. '<div style="' . $font . "font-size:15px;line-height:23px;color:$ink;background:#F7F9FC;border-left:4px solid $steel;border-radius:4px;padding:12px 16px;\">" . $freight . '</div></td></tr>'
+		: '';
+
+	$intro = sprintf( '%s %s', $e( $f['Name'] ), $f['Company'] ? 'from ' . $e( $f['Company'] ) . ' ' : '' ) . 'would like a quote' . ( $f['Service'] ? ' for <strong>' . $e( strtolower( $f['Service'] ) ) . '</strong>' : '' ) . '.';
+
+	return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>New quote request</title>'
+		. '<style>@media (max-width:520px){.px{padding-left:20px!important;padding-right:20px!important}.lbl{width:105px!important}.rc{display:block!important;width:auto!important}.hd-r{display:none!important}}</style></head>'
+		. '<body style="margin:0;padding:0;background:#E9EEF4;">'
+		. '<div style="display:none;max-height:0;overflow:hidden;">' . $e( trim( $f['Pickup'] . ( $f['Pickup'] && $f['Delivery'] ? ' to ' : '' ) . $f['Delivery'] ) ?: 'New quote request' ) . ' &middot; ' . $e( $f['Phone'] ) . '</div>'
+		. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#E9EEF4;"><tr><td align="center" style="padding:24px 12px;">'
+		. '<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->'
+		. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:10px;overflow:hidden;">'
+		. '<tr><td class="px" style="background:' . $navy . ';padding:22px 32px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
+		. '<td style="vertical-align:middle;"><img src="' . esc_url( $logo ) . '" width="150" height="55" alt="Vertex Freight" style="display:block;border:0;width:150px;height:auto;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:bold;"></td>'
+		. '<td class="hd-r" align="right" style="' . $font . 'vertical-align:middle;color:#A9C6EA;font-size:13px;line-height:18px;">Website quote request<br>' . esc_html( wp_date( 'D j M Y, g:i a' ) ) . '</td>'
+		. '</tr></table></td></tr>'
+		. $alert
+		. '<tr><td class="px" style="padding:28px 32px 0;"><h1 style="' . $font . "margin:0 0 8px;font-size:24px;line-height:30px;color:$ink;\">New quote request</h1>"
+		. '<p style="' . $font . "margin:0 0 18px;font-size:16px;line-height:24px;color:$muted;\">" . $intro . '</p>' . $buttons . '</td></tr>'
+		. $route_block
+		. $section( 'Customer', $customer )
+		. $section( 'The job', $job )
+		. $details
+		. '<tr><td class="px" style="' . $font . "padding:26px 32px 28px;font-size:13px;line-height:19px;color:$muted;\">"
+		. 'Press Reply to answer ' . $e( $first ? $first : 'the customer' ) . ' directly. Sent from the quote form on ' . $link( $page, preg_replace( '~^https?://~', '', untrailingslashit( $page ) ) ) . '.</td></tr>'
+		. '</table><!--[if mso]></td></tr></table><![endif]-->'
+		. '<p style="' . $font . 'margin:14px 0 0;font-size:12px;color:#7F8DA0;">Vertex Freight Pty Ltd &middot; ABN ' . esc_html( VF_ABN ) . ' &middot; ' . esc_html( VF_PHONE ) . '</p>'
+		. '</td></tr></table></body></html>';
+}
 
 function vf_client_ip() {
 	$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
