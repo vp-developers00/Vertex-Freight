@@ -1,5 +1,5 @@
 """All page content for vertexfreight.com.au. Links use [[slug]] tokens ('' = home)."""
-from svg import icon, chevrons_bg, truck_svg, combo_svg, map_svg
+from svg import icon, chevrons_bg, truck_svg, combo_svg, map_svg, nsw_map_svg
 
 SITE = {
     'name': 'Vertex Freight',
@@ -217,7 +217,7 @@ f'''<section class="band band-tint"><div class="wrap"><div class="section-head">
 f'''<section class="band band-deep"><div class="wrap map-grid"><div class="map-fig">{map_svg()}</div><div class="map-copy">
 <h2>Based in Newcastle. Delivering Australia-wide.</h2>
 <p>Newcastle puts us on the M1 Pacific Motorway, the New England Highway and the Hunter Expressway, minutes from the Hunter Valley mines and the Port of Newcastle. We run local delivery in Newcastle and Sydney, and linehaul and interstate freight to every mainland state.</p>
-{checklist(['Local delivery across Newcastle, Lake Macquarie, Maitland and Port Stephens', 'Local delivery across Sydney', 'Hunter Valley and Upper Hunter mine sites', 'Linehaul to Brisbane, Melbourne, Adelaide and Perth', 'Regional NSW, Queensland\'s Bowen Basin and the NT'], 'checks checks-light')}
+{checklist(['Local delivery across Newcastle, Lake Macquarie, Maitland and Port Stephens', 'Local delivery across Sydney', 'Hunter Valley and Upper Hunter mine sites', 'Regional runs to Dubbo, Coffs Harbour, Singleton and the Central Coast', 'Linehaul to Brisbane, Melbourne, Adelaide and Perth', 'Trips can start from Newcastle, the Central Coast, Singleton or Sydney'], 'checks checks-light')}
 <a class="btn btn-primary" href="[[areas-we-serve]]">See all areas we serve</a></div></div></section>''',
 f'''<section class="band"><div class="wrap"><div class="section-head"><h2>How it works</h2></div>
 <ol class="steps">
@@ -648,22 +648,29 @@ cta_band('Safe, compliant transport, 24/7', f'Call {P} or request a quote.'),
 sa_faqs = [
     ('Do you service my area?', 'We\'re based in Newcastle and work right across NSW and interstate. If you\'re not sure, send us the pickup and delivery locations and we\'ll confirm.'),
     ('Can you pick up from outside Newcastle?', 'Yes. We pick up and deliver anywhere on our routes, including Sydney, regional NSW and interstate.'),
+    ('Can a trip start somewhere other than Newcastle?', 'Yes. Our trucks are based in Newcastle, and trips can also start from the Central Coast, Singleton or Sydney.'),
+    ('Do you deliver to Dubbo and Coffs Harbour?', 'Yes. We deliver from Newcastle to Dubbo, Coffs Harbour, Singleton and the Central Coast, along with the rest of regional NSW on our routes.'),
     ('Do you service the Port of Newcastle and Kooragang?', 'Yes. We service the Port of Newcastle precinct and the industrial areas around Kooragang, Mayfield and Carrington.'),
 ]
 page(slug='areas-we-serve', label='Areas we serve', file='areas-we-serve',
      seo_title='Areas We Serve: Newcastle, Hunter & Australia | Vertex Freight',
-     desc='Vertex Freight is based in Newcastle NSW and serves the Hunter Valley, Central Coast, Sydney, regional NSW and interstate routes to QLD, VIC, SA, WA and the NT.',
+     desc='Trucks based in Newcastle NSW, with trips starting from Newcastle, the Central Coast, Singleton or Sydney. Delivering to Dubbo, Coffs Harbour and interstate.',
      faqs=sa_faqs,
      body=[
-page_hero('Areas we serve', 'Based in Newcastle, NSW. Delivering across the Hunter, the state and the country.', [('Areas we serve', 'areas-we-serve')]),
+page_hero('Areas we serve', 'Our trucks are based in Newcastle, NSW, and trips can start from Newcastle, the Central Coast, Singleton or Sydney. We deliver across the Hunter, the state and the country.', [('Areas we serve', 'areas-we-serve')]),
 f'''<section class="band band-deep"><div class="wrap map-grid"><div class="map-fig">{map_svg()}</div><div class="map-copy">
 <h2>From the Hunter to every mainland state</h2>
 <p>Our Newcastle base sits where the M1 Pacific Motorway, the New England Highway and the Hunter Expressway meet, with direct routes north to Queensland, south to Sydney and Melbourne, and west to the Hunter Valley and inland NSW.</p>
 {checklist(['Open 24 hours, 7 days', 'Local delivery across Newcastle and Sydney', 'Linehaul, interstate and point-to-point runs Australia-wide'], 'checks checks-light')}</div></div></section>''',
+f'''<section class="band band-tint"><div class="wrap map-grid map-grid-nsw"><div class="map-copy">
+<h2>Four places to start a trip</h2>
+<p>Our trucks are based in Newcastle. To give you a wider service, trips can also start from the Central Coast, Singleton or Sydney, so we can plan the run around where your freight actually is.</p>
+{checklist(['Start a trip from Newcastle, the Central Coast, Singleton or Sydney', 'Regular regional deliveries to Dubbo, Coffs Harbour, Singleton and the Central Coast', 'Linehaul, interstate and point-to-point runs from any of these start points'])}
+<a class="btn btn-primary" href="[[contact]]">Get a quote</a></div><div class="map-fig">{nsw_map_svg()}</div></div></section>''',
 two_col(f'''<h2>Newcastle and the Hunter</h2>
 <p>Our home ground for <a href="[[local-delivery]]">local delivery</a>: Newcastle, Lake Macquarie, Maitland, Cessnock and Port Stephens, including the industrial areas of Beresfield, Thornton, Tomago, Kooragang, Mayfield and Cardiff, and the Port of Newcastle. In the Hunter Valley we serve Singleton, Muswellbrook, Denman and Upper Hunter mine sites.</p>
 <h2>Sydney and the Central Coast</h2>
-<p>We provide local general freight delivery across Sydney, and run freight between Newcastle and Sydney on the M1 Pacific Motorway, serving the Central Coast (Gosford, Wyong and Somersby) and the industrial areas of Western and South West Sydney.</p>
+<p>We provide local general freight delivery across Sydney, and run freight between Newcastle and Sydney on the M1 Pacific Motorway, serving the Central Coast (Gosford, Wyong and Somersby) and the industrial areas of Western and South West Sydney. Trips can start from Sydney or the Central Coast as well as Newcastle.</p>
 <h2>Regional NSW</h2>
 <div class="route-grid">
 <div><h3>North Coast and New England</h3><p>Port Macquarie, Coffs Harbour, Tamworth and Armidale.</p></div>
@@ -769,9 +776,9 @@ cta_band(),
 ])
 
 planner_faqs = [
-    ('How many pallets fit on a semi-trailer?', 'A 45 ft (13.7 m) semi-trailer takes 22 Australian standard pallets, two across and 11 deep. A 48 ft (14.6 m) trailer takes 24. Inside measurements vary, so enter your own trailer size in the planner for an exact answer.'),
+    ('How many pallets fit on a semi-trailer?', 'A 45 ft (13.7 m) semi-trailer takes 22 Australian standard pallets, two across and 11 deep, even allowing 1.2 x 1.2 m for each loaded pallet. A 48 ft (14.6 m) trailer takes 24. Inside measurements vary, so enter your own trailer size in the planner for an exact answer.'),
     ('How many pallets fit on a B-double?', 'About 34 Australian standard pallets on a common set-up, with 12 on the lead trailer and 22 on the rear trailer. Trailer lengths vary, so enter your own sizes for an exact answer.'),
-    ('What size is an Australian standard pallet?', 'An Australian standard pallet is 1165 x 1165 mm, and two fit side by side across a standard trailer. A Euro pallet is 1200 x 800 mm, and three fit across most trailers with the long side running along the trailer.'),
+    ('What size is an Australian standard pallet?', 'The base of an Australian standard pallet is 1165 x 1165 mm. Once freight is loaded and wrapped, it usually takes up about 1.2 x 1.2 m, so the planner allows 1200 x 1200 mm per pallet by default. Two fit side by side across a standard trailer. A Euro pallet is 1200 x 800 mm.'),
     ('Does the planner check axle weights or stacking?', 'No. It plans floor space and total weight only. Axle loads depend on where the weight sits and on your truck, so use the plan as a guide and always follow the NHVR Load Restraint Guide and your truck\'s limits.'),
     ('Is my plan saved or shared with Vertex Freight?', 'Your plan is saved in your own browser so it is still there when you come back. We only see it if you send it to us with a quote request.'),
 ]
@@ -789,7 +796,7 @@ two_col(f'''<h2>How to use the load planner</h2>
 <li><strong>Add your items.</strong> Choose Australian pallets, Euro pallets or a custom size, enter the weight and how many, and add a reference such as an order number or customer.</li>
 <li><strong>Auto-arrange.</strong> The planner packs everything from the front of the deck and tells you if anything won't fit.</li>
 <li><strong>Adjust by hand.</strong> Drag items to move them, double-tap or use Rotate to turn them, and turn on loading order to see which item goes on first.</li>
-<li><strong>Share or print.</strong> Copy a link to the plan, print it or save it as a PDF, or send it to us with a quote request.</li>
+<li><strong>Share or print.</strong> Copy a link to the plan, print a branded load sheet or save it as a PDF, or send it to us with a quote request.</li>
 </ol>
 <h2>Truck sizes and pallet spaces</h2>
 <div class="scroll"><table class="lanes spec"><thead><tr><th>Truck</th><th>Inside length used</th><th>Australian pallets</th></tr></thead><tbody>
@@ -798,11 +805,11 @@ two_col(f'''<h2>How to use the load planner</h2>
 <tr><td>Rigid truck, 14 pallets</td><td>8.5 m</td><td>14</td></tr>
 <tr><td>Semi-trailer, 45 ft</td><td>13.7 m</td><td>22</td></tr>
 <tr><td>Semi-trailer, 48 ft</td><td>14.6 m</td><td>24</td></tr>
-<tr><td>B-double</td><td>7.7 m + 13.0 m</td><td>34 (12 + 22)</td></tr>
+<tr><td>B-double</td><td>7.7 m + 13.4 m</td><td>34 (12 + 22)</td></tr>
 </tbody></table></div>
-<p class="note">These are the typical sizes the planner starts with. Inside measurements vary between body builders, so measure your own truck for an exact plan.</p>
+<p class="note">Pallet counts allow 1.2 x 1.2 m for each loaded Australian pallet. These are the typical sizes the planner starts with. Inside measurements vary between body builders, so measure your own truck for an exact plan.</p>
 <h2>Australian and Euro pallets</h2>
-<p>The Australian standard pallet is 1165 x 1165 mm, and two sit side by side across a standard trailer. The Euro pallet is 1200 x 800 mm. Loaded with the long side along the trailer, three fit across. Turned the other way, two fit across. The planner tries both ways when it arranges a load.</p>
+<p>In Australia, a standard pallet is planned as a 1.2 x 1.2 m space. The timber base itself is 1165 x 1165 mm, but loaded and wrapped freight usually takes up the full 1.2 m, so the planner uses 1200 x 1200 mm by default. If your freight sits neatly inside the pallet, choose the base-only size instead. Two Australian pallets sit side by side across a standard trailer.</p><p>The Euro pallet is 1200 x 800 mm. Loaded with the long side along the trailer, three fit across. Turned the other way, two fit across. The planner tries both ways when it arranges a load.</p>
 <h2>Tips for planning a load</h2>
 {checklist(['Use the reference field to group items by customer or drop, so the plan matches the delivery run.', 'Plan multi-drop loads so the first delivery is the easiest to reach when the truck arrives.', 'Keep heavy items low and spread the weight along the deck rather than bunching it at one end.', 'Leave room for gates, straps and other load restraint equipment.', 'Check the total weight against your truck\'s payload, not just the floor space.'])}
 <h2>What the planner doesn't do</h2>
@@ -813,32 +820,39 @@ cta_band('Got a load to move?', f'Send us your plan with a quote request, or cal
 ])
 
 levy_faqs = [
-    ('How is a fuel levy calculated?', 'The usual method is: current fuel price minus base fuel price, divided by the base price, multiplied by the share of the rate that is fuel. If fuel has risen 20% and fuel is 30% of the rate, the levy is 6%.'),
+    ('How is a fuel levy calculated?', 'There are two common ways. The fuel use method works out how much extra fuel costs per km (the price rise multiplied by the litres your truck uses per km) and divides it by your rate per km. The fuel share method takes the percentage rise in the fuel price and multiplies it by the share of your rate that is fuel. Both give the same answer when the fuel share matches your real fuel costs.'),
+    ('Which method should I use?', 'If you know roughly how many km per litre your truck does and what you charge per hour or per km, use the fuel use method. It needs no guesswork about fuel share and is the easiest place to start. If your agreement already sets a fuel share, use the fuel share method.'),
     ('What fuel price should I use?', 'Use one published source for both the base and the current price so they compare fairly. Many businesses use the Australian Institute of Petroleum\'s terminal gate prices, which are published for each capital city.'),
-    ('What fuel share should I use?', 'The part of your cost of running the truck that goes on fuel. It differs between local delivery and linehaul and between trucks, so work it out from your own costs rather than a rule of thumb.'),
-    ('Should the calculation include GST and fuel tax credits?', 'If you are registered for GST and claim fuel tax credits, your real fuel cost is lower than the pump price. The net fuel cost option removes GST and the credit before working out the levy, which gives a higher percentage for the same price rise. Check how your agreement defines it.'),
+    ('What is a fuel levy table?', 'A list of fuel price bands with the levy for each one. Each week you check the fuel price, find its band and apply that levy to your invoices, so nobody has to recalculate. The calculator can make one for you to copy into Excel or print.'),
+    ('Should the calculation include GST and fuel tax credits?', 'If you are registered for GST and claim fuel tax credits, your real fuel cost is lower than the pump price. The net fuel cost option takes these out before working out the levy. Check how your agreement defines it.'),
     ('How often should a fuel levy be reviewed?', 'Weekly or monthly reviews track the market most closely. Whatever you choose, agree the price source, the base price and the review timing in writing.'),
 ]
 
 page(slug='fuel-levy-calculator', label='Fuel levy calculator', file='fuel-levy-calculator', parent='tools', tool=True,
      seo_title='Fuel Levy Calculator for Freight and Transport | Vertex Freight',
-     desc='Free fuel levy calculator for Australian freight. Enter your base and current diesel prices and the fuel share of your rate to get the levy and dollar cost.',
+     desc='Free fuel levy calculator for Australian freight. Use your truck\'s fuel use and rate, or the fuel share of your rate, and make a weekly fuel levy table.',
      faqs=levy_faqs,
      body=[
-page_hero('Fuel levy calculator', 'Work out a fair fuel levy in seconds. Enter the diesel price your rates were set at, today\'s price and how much of the rate is fuel. The calculator does the rest. Free, with no sign-up.', [('Free tools', 'tools'), ('Fuel levy calculator', 'fuel-levy-calculator')], buttons=''),
+page_hero('Fuel levy calculator', 'Work out a fair fuel levy in seconds from your truck\'s fuel use and your rate, or from the fuel share of your rate. Then make a weekly levy table to use on every invoice. Free, with no sign-up.', [('Free tools', 'tools'), ('Fuel levy calculator', 'fuel-levy-calculator')], buttons=''),
 '<section class="band tool-band"><div class="wrap">{{TOOL:fuel-levy}}</div></section>',
-two_col(f'''<h2>How the fuel levy is calculated</h2>
-<p>A fuel levy passes changes in the fuel price through to the freight rate without renegotiating the whole rate. The common method is:</p>
+two_col(f'''<h2>Two ways to work out a fuel levy</h2>
+<p>A fuel levy passes changes in the fuel price through to the freight rate without renegotiating the whole rate. The calculator offers two methods.</p>
+<h3>Fuel use method (easiest)</h3>
+<p>This works from what your truck actually burns. Work out the extra fuel cost per km, then compare it with what you earn per km:</p>
+<p class="formula">Extra fuel cost per km = price rise ÷ km per litre<br>Fuel levy % = extra fuel cost per km ÷ rate per km</p>
+<p>For example, a truck doing 3.7 km per litre, charged at $90 an hour over an 8-hour, 160 km shift, earns $4.50 per km. If diesel rises from 180.0 to 229.8 c/L, the extra fuel cost is 49.8 ÷ 3.7 = 13.5 cents per km, and the levy is 13.5 ÷ 450 = 3.0%. If you charge per km, enter that rate directly.</p>
+<h3>Fuel share method</h3>
 <p class="formula">Fuel levy % = (current price − base price) ÷ base price × fuel share of the rate</p>
-<p>For example, if your rates were set when diesel was 180.0 c/L, today's price is 229.8 c/L and fuel makes up 30% of the rate, the levy is (229.8 − 180.0) ÷ 180.0 × 30% = 8.3%. On a $1,000 charge, that adds $83.00. The calculator above is pre-filled with these example figures.</p>
-<h2>Choosing a base price and fuel share</h2>
-<p>The base price is the fuel price built into your current rates, usually the price on the date the rates were agreed. The fuel share is the part of the cost of running the truck that goes on fuel. Work it out from your own figures: it is usually higher for long-distance linehaul than for stop-start local delivery.</p>
+<p>With the same prices and fuel making up 30% of the rate, the levy is (229.8 − 180.0) ÷ 180.0 × 30% = 8.3%. On a $1,000 charge, that adds $83.00.</p>
+<p>The two methods agree when the fuel share is right. In the fuel use example, fuel is only about 10.8% of the rate at the base price, which is why its levy is lower. The calculator shows that figure, so you can check any fuel share you have been quoted.</p>
+<h2>Make a weekly levy table</h2>
+<p>Once your figures are in, choose <strong>Make a levy table</strong>. You get fuel price bands, every 5 or 10 c/L, with the levy for each. Each week, check the fuel price, find its band and put that levy on every invoice. Copy the table into Excel or print it to share with your customers.</p>
 <h2>Which fuel price to use</h2>
-<p>Use one published source for both prices so they compare fairly. Many businesses use the Australian Institute of Petroleum's <a href="https://aip.com.au/pricing/terminal-gate-prices/">terminal gate prices</a>. For where prices sit now, see our <a href="[[news]]">transport news and updates</a>.</p>
+<p>Use one published source for both prices so they compare fairly. Many businesses use the Australian Institute of Petroleum\'s <a href="https://aip.com.au/pricing/terminal-gate-prices/">terminal gate prices</a>. For where prices sit now, see our <a href="[[news]]">transport news and updates</a>.</p>
 <h2>GST and fuel tax credits</h2>
-<p>If your business is registered for GST and claims fuel tax credits, the real cost of fuel is less than the price at the bowser. Tick the net fuel cost option to take out GST and the fuel tax credit before the levy is worked out. The credit rate for diesel used in heavy vehicles on public roads has been 21.3 cents a litre since 3 August 2026. Rates change, so check the current rate on the <a href="https://www.ato.gov.au/businesses-and-organisations/income-deductions-and-concessions/incentives-and-concessions/fuel-schemes/fuel-tax-credits-business/rates-business">ATO website</a>. This is general information, not tax advice.</p>
+<p>If your business is registered for GST and claims fuel tax credits, the real cost of fuel is less than the price at the bowser. Tick the net fuel cost option to take these out. With the fuel use method only GST changes the answer, because the credit is the same at both prices. The credit rate for diesel used in heavy vehicles on public roads has been 21.3 cents a litre since 3 August 2026. Rates change, so check the current rate on the <a href="https://www.ato.gov.au/businesses-and-organisations/income-deductions-and-concessions/incentives-and-concessions/fuel-schemes/fuel-tax-credits-business/rates-business">ATO website</a>. This is general information, not tax advice.</p>
 <h2>Reviewing your levy</h2>
-{checklist(['Agree the price source, base price and fuel share in writing.', 'Review on a set day each week or month.', 'Apply the levy both ways, so it comes down when prices fall.', 'Show the levy as a separate line on invoices.'])}
+{checklist(['Agree the price source, base price and method in writing.', 'Review on a set day each week or month.', 'Apply the levy both ways, so it comes down when prices fall.', 'Show the levy as a separate line on invoices.'])}
 {faq_html(levy_faqs)}
 {related(['contract-logistics', 'linehaul-transport', 'interstate-transport', 'contact'], 'Related services')}'''),
 cta_band('Looking for a transport partner?', f'Contract transport, local delivery, linehaul and interstate freight from Newcastle, with clear rates. Call {P}, 24/7.'),

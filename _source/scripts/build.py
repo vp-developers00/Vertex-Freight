@@ -97,7 +97,7 @@ def quote_form(target):
         msg = '<p class="form-msg" role="status" aria-live="polite"></p>'
     else:
         open_tag = '<form class="quote-form" method="post" action="%%ACTION%%">'
-        hidden = '<input type="hidden" name="action" value="vf_quote"><input type="hidden" name="vf_ts" value="%%TS%%">'
+        hidden = '<input type="hidden" name="action" value="vf_quote"><input type="hidden" name="vf_ts" value="%%TS%%"><input type="hidden" name="vf_js" value="">'
         msg = '%%MSG%%'
     f = lambda id_, label, inp, full=False: f'<div class="field{" field-full" if full else ""}"><label for="{id_}">{label}</label>{inp}</div>'
     return (open_tag + hidden + msg

@@ -16,10 +16,10 @@
     { id: 'rigid14', name: 'Rigid truck, 14 pallets', decks: [['Truck body', 8500, 2450]] },
     { id: 'semi45', name: 'Semi-trailer, 45 ft (22 pallets)', decks: [['Trailer', 13700, 2480]] },
     { id: 'semi48', name: 'Semi-trailer, 48 ft (24 pallets)', decks: [['Trailer', 14600, 2480]] },
-    { id: 'bdouble', name: 'B-double, 34 pallets (12 + 22)', decks: [['Lead trailer (A)', 7700, 2480], ['Rear trailer (B)', 13000, 2480]] },
+    { id: 'bdouble', name: 'B-double, 34 pallets (12 + 22)', decks: [['Lead trailer (A)', 7700, 2480], ['Rear trailer (B)', 13400, 2480]] },
     { id: 'custom', name: 'Custom size', decks: [['Deck', 12000, 2400]] }
   ];
-  var TYPES = { aus: [1165, 1165, 'Australian pallet'], euro: [1200, 800, 'Euro pallet'] };
+  var TYPES = { aus: [1200, 1200, 'Australian pallet'], ausbase: [1165, 1165, 'Australian pallet base'], euro: [1200, 800, 'Euro pallet'] };
   var FILLS = [['#CFE0F5', '#5882B6'], ['#D3EDDD', '#3E8C63'], ['#F8E2C2', '#B57A22'], ['#E2D9F3', '#7559B0'],
                ['#F5D5D3', '#B5524B'], ['#D8E2EC', '#5C6F86'], ['#F2ECC0', '#8F8227'], ['#CBEAED', '#2F8790']];
 
@@ -405,7 +405,7 @@
   function example() {
     setTruck('rigid14');
     S.payload = null; S.order = false; S.items = [];
-    for (var i = 0; i < 8; i++) S.items.push({ l: 1165, w: 1165, kg: 450, ref: i < 4 ? 'Store A' : 'Store B', deck: -1, x: 0, y: 0, rot: false });
+    for (var i = 0; i < 8; i++) S.items.push({ l: 1200, w: 1200, kg: 450, ref: i < 4 ? 'Store A' : 'Store B', deck: -1, x: 0, y: 0, rot: false });
     for (var j = 0; j < 4; j++) S.items.push({ l: 1200, w: 800, kg: 300, ref: 'Store C', deck: -1, x: 0, y: 0, rot: false });
     autoArrange();
   }
@@ -638,13 +638,17 @@
   });
   el.print.addEventListener('click', function () {
     var order = loadOrder();
+    var weight = S.items.reduce(function (t, it) { return t + (it.kg || 0); }, 0);
     var rows = S.items.map(function (it, i) {
       var pos = it.deck >= 0 ? (S.decks.length > 1 ? esc(S.decks[it.deck].name) + ', ' : '') + m(it.x) + ' m from front' : 'Not on the truck';
       return '<tr><td>' + (i + 1) + '</td><td>' + esc(it.ref || '') + '</td><td>' + it.l + ' x ' + it.w + (it.rot ? ' (turned)' : '') + '</td><td>' + (it.kg ? kgs(it.kg) : '') + '</td><td>' + pos + '</td><td>' + (it.deck >= 0 ? order.indexOf(i) + 1 : '') + '</td></tr>';
     }).join('');
-    el.printList.innerHTML = '<h2>Load plan: ' + esc(truckById(S.truck).name) + '</h2><p>' + el.stats.querySelector('.lp-status').textContent + '</p>' +
+    var when = new Date().toLocaleString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+    el.printList.innerHTML = '<div class="lp-print-title"><h2>Load plan</h2><p>' + esc(truckById(S.truck).name) + ', ' + S.decks.map(function (d) { return esc(d.name) + ' ' + m(d.L) + ' x ' + m(d.W) + ' m'; }).join(' and ') +
+      '<br>' + S.items.length + ' items, ' + kgs(weight) + '. ' + esc(el.stats.querySelector('.lp-status').textContent) + '.<br>Printed ' + esc(when) + '</p></div>' +
       '<table><thead><tr><th>Item</th><th>Reference</th><th>Size (mm)</th><th>Weight</th><th>Position</th><th>Load order</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<p class="small">Planned with the free truck load planner at ' + esc(location.href.split('#')[0]) + '. A planning guide only.</p>';
+      '<p class="lp-print-foot"><strong>Need a truck for this load?</strong> Vertex Freight runs rigids, semi-trailers and B-doubles from Newcastle, 24/7. Call 0470 388 214 or visit vertexfreight.com.au.<br>' +
+      'Made with the free truck load planner at vertexfreight.com.au/truck-load-planner. A planning guide only: it does not check stacking, axle weights or load restraint.</p>';
     document.body.classList.add('lp-printing');
     window.print();
     setTimeout(function () { document.body.classList.remove('lp-printing'); }, 500);

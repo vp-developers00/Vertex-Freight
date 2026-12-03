@@ -1,20 +1,34 @@
 <div class="tool tool-levy" id="fuel-levy-tool" data-tool="fuel-levy">
 <form class="tool-form" novalidate onsubmit="return false">
+<fieldset class="tool-set"><legend>How do you want to work it out?</legend>
+<div class="seg">
+<label><input type="radio" name="fl-method" value="use" checked><span><b>Fuel use</b><small>Easiest. Uses your truck's fuel use and your rate.</small></span></label>
+<label><input type="radio" name="fl-method" value="share"><span><b>Fuel share</b><small>Uses the share of your rate that is fuel.</small></span></label>
+</div></fieldset>
 <fieldset class="tool-set"><legend>Fuel prices</legend>
-<div class="tf-pair"><div class="tf"><label for="fl-base">Base fuel price</label><div class="tf-in"><input id="fl-base" name="fl-base" type="number" inputmode="decimal" step="0.1" min="0" value="180.0"><span class="tf-unit">c/L</span></div><p class="tf-hint">The price your rates were set at.</p></div>
-<div class="tf"><label for="fl-now">Current fuel price</label><div class="tf-in"><input id="fl-now" name="fl-now" type="number" inputmode="decimal" step="0.1" min="0" value="229.8"><span class="tf-unit">c/L</span></div><p class="tf-hint">From the same source.</p></div></div>
+<div class="tf-pair"><div class="tf"><label for="fl-base">Base fuel price</label><div class="tf-in"><input id="fl-base" name="fl-base" type="number" inputmode="decimal" step="0.1" min="0" value="180.0"><span class="tf-unit">c/L</span></div><p class="tf-hint" id="fl-base-hint">The price your rates were set at.</p></div>
+<div class="tf"><label for="fl-now">Current fuel price</label><div class="tf-in"><input id="fl-now" name="fl-now" type="number" inputmode="decimal" step="0.1" min="0" value="229.8"><span class="tf-unit">c/L</span></div><p class="tf-hint" id="fl-now-hint">From the same source.</p></div></div>
 <p class="tf-hint tf-hint-wide">Use one source for both prices, for example <a href="https://aip.com.au/pricing/terminal-gate-prices/" target="_blank" rel="noopener">AIP terminal gate prices</a>.</p>
 </fieldset>
-<fieldset class="tool-set"><legend>Your rate</legend>
-<div class="tf-pair"><div class="tf"><label for="fl-share">Fuel share of the rate</label><div class="tf-in"><input id="fl-share" name="fl-share" type="number" inputmode="decimal" step="1" min="0" value="30" max="100"><span class="tf-unit">%</span></div><p class="tf-hint">From your own costs.</p></div>
-<div class="tf"><label for="fl-rate">Charge to check</label><div class="tf-in"><input id="fl-rate" name="fl-rate" type="number" inputmode="decimal" step="1" min="0" value="1000"><span class="tf-unit">$</span></div><p class="tf-hint">To see the levy in dollars.</p></div></div>
+<fieldset class="tool-set" data-method="use"><legend>Your truck and rate</legend>
+<div class="tf-pair"><div class="tf"><label for="fl-kmpl">Fuel use</label><div class="tf-in"><input id="fl-kmpl" name="fl-kmpl" type="number" inputmode="decimal" step="0.1" min="0.1" value="3.7"><span class="tf-unit">km/L</span></div></div>
+<div class="tf"><label for="fl-basis">Your rate is charged</label><select id="fl-basis"><option value="hour">Per hour</option><option value="km">Per km</option></select></div></div>
+<p class="tf-hint tf-hint-wide" id="fl-kmpl-note"></p>
+<div class="tf-pair" data-basis="hour"><div class="tf"><label for="fl-hr">Hourly rate</label><div class="tf-in tf-pre"><span class="tf-unit">$</span><input id="fl-hr" name="fl-hr" type="number" inputmode="decimal" step="0.01" min="0" value="90"></div></div><div class="tf"><label for="fl-hours">Hours in a typical shift</label><div class="tf-in"><input id="fl-hours" name="fl-hours" type="number" inputmode="decimal" step="0.5" min="0.5" value="8"><span class="tf-unit">h</span></div></div></div>
+<div data-basis="hour"><div class="tf"><label for="fl-shiftkm">Km in a typical shift</label><div class="tf-in"><input id="fl-shiftkm" name="fl-shiftkm" type="number" inputmode="decimal" step="1" min="1" value="160"><span class="tf-unit">km</span></div><p class="tf-hint" id="fl-shiftkm-hint">Used to turn the hourly rate into a rate per km.</p></div></div>
+<div data-basis="km" hidden><div class="tf"><label for="fl-perkm">Rate per km</label><div class="tf-in tf-pre"><span class="tf-unit">$</span><input id="fl-perkm" name="fl-perkm" type="number" inputmode="decimal" step="0.01" min="0" value="4.50"></div></div></div>
+</fieldset>
+<fieldset class="tool-set" data-method="share" hidden><legend>Your rate</legend>
+<div class="tf-pair"><div class="tf"><label for="fl-share">Fuel share of the rate</label><div class="tf-in"><input id="fl-share" name="fl-share" type="number" inputmode="decimal" step="1" min="0" value="30" max="100"><span class="tf-unit">%</span></div><p class="tf-hint" id="fl-share-hint">From your own costs.</p></div>
+<div class="tf"><label for="fl-rate">Charge to check</label><div class="tf-in tf-pre"><span class="tf-unit">$</span><input id="fl-rate" name="fl-rate" type="number" inputmode="decimal" step="1" min="0" value="1000"></div><p class="tf-hint" id="fl-rate-hint">To see the levy in dollars.</p></div></div>
 </fieldset>
 <fieldset class="tool-set">
 <legend>Net fuel cost <span class="opt">optional</span></legend>
-<label class="tf-check"><input id="fl-net" type="checkbox"> Calculate on net fuel cost (prices exclude GST and fuel tax credits are deducted)</label>
-<div class="tf-net" hidden><div class="tf"><label for="fl-ftc">Fuel tax credit rate</label><div class="tf-in"><input id="fl-ftc" name="fl-ftc" type="number" inputmode="decimal" step="0.1" min="0" value="21.3"><span class="tf-unit">c/L</span></div><p class="tf-hint">Heavy vehicles on public roads from 3 August 2026. Check the current rate with the ATO.</p></div></div>
+<label class="tf-check"><input id="fl-net" type="checkbox"> Work it out on net fuel cost (take out GST and fuel tax credits)</label>
+<div class="tf-net" hidden><p class="tf-hint" data-method="use">With the fuel use method only GST changes the answer, because the fuel tax credit is the same at both prices.</p>
+<div data-method="share" hidden><div class="tf"><label for="fl-ftc">Fuel tax credit rate</label><div class="tf-in"><input id="fl-ftc" name="fl-ftc" type="number" inputmode="decimal" step="0.1" min="0" value="21.3"><span class="tf-unit">c/L</span></div><p class="tf-hint" id="fl-ftc-hint">Heavy vehicles on public roads from 3 August 2026. Check the current rate with the ATO.</p></div></div></div>
 </fieldset>
-<fieldset class="tool-set">
+<fieldset class="tool-set" data-method="share" hidden>
 <legend>Trip check <span class="opt">optional</span></legend>
 <div class="tf-pair"><div class="tf"><label for="fl-km">Trip distance</label><div class="tf-in"><input id="fl-km" name="fl-km" type="number" inputmode="decimal" step="1" min="0" value=""><span class="tf-unit">km</span></div></div><div class="tf"><label for="fl-use">Fuel use</label><div class="tf-in"><input id="fl-use" name="fl-use" type="number" inputmode="decimal" step="0.1" min="0" value=""><span class="tf-unit">L/100 km</span></div></div></div>
 </fieldset>
@@ -25,10 +39,20 @@
 <p class="out-line" id="fl-dollars"></p>
 <dl class="out-list">
 <div><dt>Price change</dt><dd id="fl-change"></dd></div>
+<div class="out-use"><dt>Extra fuel cost</dt><dd id="fl-extra"></dd></div>
 <div><dt>How it's worked out</dt><dd id="fl-formula"></dd></div>
+<div class="out-use"><dt>Fuel share of your rate at the base price</dt><dd id="fl-eqshare"></dd></div>
 <div class="out-trip" hidden><dt>Trip check</dt><dd id="fl-trip"></dd></div>
 </dl>
 <p class="out-note">A guide only. Your agreement decides how the levy is set and applied.</p>
-<div class="out-actions"><button class="btn btn-line btn-sm" type="button" id="fl-copy">Copy result</button><button class="btn btn-line btn-sm" type="button" id="fl-reset">Reset</button></div>
+<div class="out-actions"><button class="btn btn-line btn-sm" type="button" id="fl-copy">Copy result</button><button class="btn btn-line btn-sm" type="button" id="fl-table-btn" aria-expanded="false" aria-controls="fl-table">Make a levy table</button><button class="btn btn-line btn-sm" type="button" id="fl-reset">Reset</button></div>
+</div>
+<div class="levy-table" id="fl-table" hidden>
+<div class="levy-brand"><img src="{ASSET}/vertex-freight-logo.png" width="720" height="264" alt=""><span>Vertex Freight, Newcastle NSW<br>0470 388 214 | info@vertexfreight.com.au | vertexfreight.com.au</span></div>
+<div class="levy-head"><div><h3>Weekly fuel levy table</h3><p>Find this week's fuel price in the left column and use the levy beside it. Each levy is worked out at the middle of its price band.</p></div>
+<div class="levy-opts"><label for="fl-step">Price bands</label><select id="fl-step"><option value="5">Every 5 c/L</option><option value="10" selected>Every 10 c/L</option></select>
+<button class="btn btn-line btn-sm" type="button" id="fl-table-copy">Copy for Excel</button><button class="btn btn-line btn-sm" type="button" id="fl-table-print">Print</button></div></div>
+<p class="levy-basis" id="fl-table-basis"></p>
+<div class="scroll"><table><thead><tr><th>Fuel price (c/L)</th><th>Fuel levy</th></tr></thead><tbody id="fl-table-body"></tbody></table></div>
 </div>
 </div>

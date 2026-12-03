@@ -198,6 +198,8 @@ def map_svg():
         ('Perth', 115.86, -31.95, 14, -10, 'start'),
         ('Darwin', 130.84, -12.46, 14, 8, 'start'),
         ('Bowen Basin', 148.05, -22.0, -14, 8, 'end'),
+        ('Coffs Harbour', 153.11, -30.30, 16, 8, 'start'),
+        ('Dubbo', 148.60, -32.25, -14, 8, 'end'),
     ]
     routes, dots, labels = [], [], []
     for name, lon, lat, dx, dy, anc in cities:
@@ -210,7 +212,7 @@ def map_svg():
         routes.append(f'<path d="M{nx} {ny} Q{round(cx,1)} {round(cy,1)} {x} {y}"/>')
         dots.append(f'<circle cx="{x}" cy="{y}" r="7"/>')
         labels.append(f'<text x="{x+dx}" y="{y+dy}" text-anchor="{anc}">{name}</text>')
-    return (f'<svg class="ausmap" viewBox="0 0 1010 790" role="img" aria-label="Map of Australia showing Vertex Freight routes from Newcastle to Brisbane, Sydney, Melbourne, Adelaide, Perth, Darwin and the Bowen Basin">'
+    return (f'<svg class="ausmap" viewBox="0 0 1010 790" role="img" aria-label="Map of Australia showing Vertex Freight routes from Newcastle to Brisbane, Sydney, Melbourne, Adelaide, Perth, Darwin, the Bowen Basin, Coffs Harbour and Dubbo">'
             f'<path class="land" d="{path(_COAST)} {path(_TAS)}"/>'
             f'<g class="routes">{"".join(routes)}</g>'
             f'<g class="dots">{"".join(dots)}</g>'
@@ -218,3 +220,58 @@ def map_svg():
             f'<circle class="home-ring" cx="{nx}" cy="{ny}" r="22"/><circle class="home" cx="{nx}" cy="{ny}" r="11"/>'
             f'<text class="home-label" x="{nx+30}" y="{ny+6}" text-anchor="start">Newcastle</text>'
             '</svg>')
+
+
+# --- NSW map: truck base, trip start points and regional runs ---------------
+_NSW_COAST = [(153.57, -28.6), (153.64, -28.64), (153.59, -28.87), (153.40, -29.43), (153.27, -29.93), (153.14, -30.30),
+              (153.02, -30.65), (153.06, -30.88), (152.92, -31.43), (152.76, -31.84), (152.53, -32.18), (152.52, -32.44),
+              (152.18, -32.72), (151.98, -32.80), (151.78, -32.93), (151.66, -33.09), (151.56, -33.29), (151.44, -33.45),
+              (151.33, -33.58), (151.29, -33.83), (151.23, -34.00), (151.15, -34.10), (150.92, -34.40), (150.86, -34.67),
+              (150.75, -35.05), (150.60, -35.40)]
+
+
+def _nxy(lon, lat):
+    return round((lon - 147.4) * 78, 1), round((-lat - 28.6) * 92, 1)
+
+
+def nsw_map_svg():
+    W, H = 546, 626
+    land = [(147.2, -28.4), (153.6, -28.4)] + _NSW_COAST + [(150.5, -35.6), (147.2, -35.6)]
+    pts = ' L'.join('%s %s' % _nxy(*q) for q in land)
+    hx, hy = _nxy(151.78, -32.93)
+    starts = [('Singleton', 151.17, -32.57, -16, -2, 'end'), ('Central Coast', 151.34, -33.43, -16, 6, 'end'), ('Sydney', 151.21, -33.87, -16, 10, 'end')]
+    dests = [('Dubbo', 148.60, -32.25, 0, 30, 'middle'), ('Coffs Harbour', 153.11, -30.30, -16, 6, 'end')]
+    routes, marks, labels = [], [], []
+    for name, lon, lat, dx, dy, anc in dests + starts:
+        x, y = _nxy(lon, lat)
+        if (name, lon, lat, dx, dy, anc) in dests:
+            mx, my = (hx + x) / 2, (hy + y) / 2
+            cx, cy = mx - (y - hy) * 0.18, my + (x - hx) * 0.18
+            routes.append(f'<path d="M{hx} {hy} Q{round(cx, 1)} {round(cy, 1)} {x} {y}"/>')
+        labels.append(f'<text x="{round(x + dx, 1)}" y="{round(y + dy, 1)}" text-anchor="{anc}">{name}</text>')
+    for name, lon, lat, *_ in dests:
+        x, y = _nxy(lon, lat)
+        marks.append(f'<circle class="dest" cx="{x}" cy="{y}" r="7"/>')
+    for name, lon, lat, *_ in starts:
+        x, y = _nxy(lon, lat)
+        marks.append(f'<circle class="start" cx="{x}" cy="{y}" r="8.5"/>')
+    lx, ly = 24, H - 92
+    legend = (f'<g class="legend"><rect x="{lx - 10}" y="{ly - 24}" width="232" height="104" rx="8"/>'
+              f'<circle class="home" cx="{lx + 6}" cy="{ly}" r="7"/><text x="{lx + 24}" y="{ly + 5}">Truck base</text>'
+              f'<circle class="start" cx="{lx + 6}" cy="{ly + 28}" r="7"/><text x="{lx + 24}" y="{ly + 33}">Trips can also start here</text>'
+              f'<circle class="dest" cx="{lx + 6}" cy="{ly + 56}" r="6"/><text x="{lx + 24}" y="{ly + 61}">Regional deliveries</text></g>')
+    ox, oy = _nxy(153.0, -34.6)
+    rx, ry = _nxy(147.75, -31.0)
+    return (f'<svg class="nswmap" viewBox="0 0 {W} {H}" role="img" aria-label="Map of New South Wales. Vertex Freight trucks are based in Newcastle. '
+            f'Trips can also start from the Central Coast, Singleton or Sydney. Regional deliveries include Dubbo and Coffs Harbour.">'
+            f'<defs><clipPath id="nsw-clip"><rect x="0" y="0" width="{W}" height="{H}" rx="14"/></clipPath></defs>'
+            f'<g clip-path="url(#nsw-clip)"><rect class="sea" x="0" y="0" width="{W}" height="{H}"/>'
+            f'<path class="land" d="M{pts} Z"/></g>'
+            f'<text class="region" x="{rx}" y="{ry}">NEW SOUTH WALES</text>'
+            f'<text class="ocean" x="{ox}" y="{oy}" text-anchor="middle">Tasman Sea</text>'
+            f'<g class="routes">{"".join(routes)}</g>'
+            f'<g class="marks">{"".join(marks)}</g>'
+            f'<circle class="home-ring" cx="{hx}" cy="{hy}" r="19"/><circle class="home" cx="{hx}" cy="{hy}" r="10"/>'
+            f'<g class="labels">{"".join(labels)}</g>'
+            f'<text class="home-label" x="{hx + 24}" y="{hy + 8}">Newcastle</text>'
+            f'{legend}</svg>')

@@ -21,6 +21,14 @@
     });
   });
 
+  // Mark the form as filled in by a person (most spam bots never trigger these events).
+  Array.prototype.forEach.call(document.querySelectorAll('form.quote-form'), function (fm) {
+    var js = fm.querySelector('input[name="vf_js"]');
+    if (!js) return;
+    var mark = function () { js.value = 'ok'; };
+    ['pointerdown', 'keydown', 'input', 'touchstart'].forEach(function (ev) { fm.addEventListener(ev, mark, { passive: true }); });
+  });
+
   // Prefill the quote form when a visitor arrives from one of the free tools.
   var qf = document.querySelector('form.quote-form');
   if (qf && window.URLSearchParams) {

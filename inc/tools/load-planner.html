@@ -9,11 +9,12 @@
 <section class="lp-panel" aria-labelledby="lp-add-h"><h2 id="lp-add-h">2. Add pallets or items</h2>
 <form class="lp-add" id="lp-add" novalidate>
 <div class="tf"><label for="lp-type">Type</label><select id="lp-type">
-<option value="aus">Australian pallet (1165 x 1165 mm)</option>
+<option value="aus">Australian pallet, loaded (1200 x 1200 mm)</option>
+<option value="ausbase">Australian pallet base only (1165 x 1165 mm)</option>
 <option value="euro">Euro pallet (1200 x 800 mm)</option>
 <option value="custom">Custom size</option></select></div>
-<div class="tf-pair"><div class="tf"><label for="lp-l">Length</label><div class="tf-in"><input id="lp-l" type="number" inputmode="numeric" min="50" step="1" value="1165"><span class="tf-unit">mm</span></div></div>
-<div class="tf"><label for="lp-w">Width</label><div class="tf-in"><input id="lp-w" type="number" inputmode="numeric" min="50" step="1" value="1165"><span class="tf-unit">mm</span></div></div></div>
+<div class="tf-pair"><div class="tf"><label for="lp-l">Length</label><div class="tf-in"><input id="lp-l" type="number" inputmode="numeric" min="50" step="1" value="1200"><span class="tf-unit">mm</span></div></div>
+<div class="tf"><label for="lp-w">Width</label><div class="tf-in"><input id="lp-w" type="number" inputmode="numeric" min="50" step="1" value="1200"><span class="tf-unit">mm</span></div></div></div>
 <div class="tf-pair"><div class="tf"><label for="lp-kg">Weight each</label><div class="tf-in"><input id="lp-kg" type="number" inputmode="numeric" min="0" step="1" placeholder="0"><span class="tf-unit">kg</span></div></div>
 <div class="tf"><label for="lp-qty">How many</label><input id="lp-qty" type="number" inputmode="numeric" min="1" max="100" step="1" value="1"></div></div>
 <div class="tf"><label for="lp-ref">Reference <span class="opt">optional</span></label><input id="lp-ref" type="text" maxlength="40" placeholder="e.g. order number or customer"></div>
@@ -44,6 +45,10 @@
 <p class="lp-msg" id="lp-msg" role="status" aria-live="polite"></p>
 <p class="out-note">A planning guide only. It works on floor space and total weight. It does not check stacking, axle weights or load restraint. Always follow the NHVR <a href="https://www.nhvr.gov.au/load-restraint-guide" target="_blank" rel="noopener">Load Restraint Guide</a> and your truck's limits.</p>
 </div>
+</div>
+<div class="lp-print-head" aria-hidden="true">
+<img src="{ASSET}/vertex-freight-logo.png" width="720" height="264" alt="">
+<div class="lp-print-co"><strong>Vertex Freight</strong><span>Transport and logistics, Newcastle NSW</span><span>0470 388 214</span><span>info@vertexfreight.com.au</span><span>vertexfreight.com.au</span></div>
 </div>
 <div class="lp-print-list" id="lp-print-list"></div>
 </div>

@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'VF_VERSION', '1.2.7' );
+define( 'VF_VERSION', '1.2.8' );
 // Last release that changed page content. Code-only releases don't ask you to update pages.
 define( 'VF_CONTENT_VERSION', '1.2.1' );
 define( 'VF_PHONE', '0470 388 214' );
@@ -538,6 +538,73 @@ function vf_add_new_pages() {
 }
 add_action( 'init', 'vf_add_new_pages', 115 );
 
+/**
+ * Rewrites pages from the theme's content, with their titles, descriptions and structured data.
+ */
+function vf_refresh_pages( $slugs ) {
+	$done = array();
+	kses_remove_filters();
+	foreach ( vf_pages_manifest() as $pg ) {
+		if ( ! in_array( $pg['slug'], $slugs, true ) ) {
+			continue;
+		}
+		$page = get_page_by_path( $pg['slug'], OBJECT, 'page' );
+		if ( ! $page ) {
+			continue;
+		}
+		$content = vf_read_file( get_template_directory() . '/inc/content/' . basename( $pg['file'] ) );
+		if ( '' === $content ) {
+			continue;
+		}
+		wp_update_post( wp_slash( array( 'ID' => $page->ID, 'post_content' => vf_resolve_tokens( $content ) ) ) );
+		update_post_meta( $page->ID, '_vf_managed', 1 );
+		update_post_meta( $page->ID, '_vf_seo_title', $pg['seo_title'] );
+		update_post_meta( $page->ID, '_vf_desc', $pg['desc'] );
+		update_post_meta( $page->ID, '_vf_schema', wp_slash( $pg['schema'] ) );
+		update_post_meta( $page->ID, '_yoast_wpseo_title', $pg['seo_title'] );
+		update_post_meta( $page->ID, '_yoast_wpseo_metadesc', $pg['desc'] );
+		update_post_meta( $page->ID, 'rank_math_title', $pg['seo_title'] );
+		update_post_meta( $page->ID, 'rank_math_description', $pg['desc'] );
+		$done[] = $pg['slug'];
+	}
+	kses_init_filters();
+	return $done;
+}
+
+/**
+ * 1.2.8: new Australia map (Dubbo, Coffs Harbour) in every page that shows it, and refreshed
+ * areas, load planner and fuel levy pages. Runs once.
+ */
+function vf_migrate_128() {
+	if ( get_option( 'vf_migrated_128' ) || ! get_option( 'vf_setup_version' ) ) {
+		return;
+	}
+	update_option( 'vf_migrated_128', 'running', false );
+	$home = vf_read_file( get_template_directory() . '/inc/content/home.html' );
+	$done = array();
+	if ( preg_match( '#<svg class="ausmap".*?</svg>#s', $home, $m ) ) {
+		$map = $m[0];
+		kses_remove_filters();
+		foreach ( get_posts( array( 'post_type' => 'page', 'post_status' => array( 'publish', 'draft', 'private' ), 'numberposts' => -1 ) ) as $page ) {
+			$new = preg_replace_callback(
+				'#<svg class="ausmap".*?</svg>#s',
+				function () use ( $map ) {
+					return $map;
+				},
+				$page->post_content
+			);
+			if ( is_string( $new ) && $new !== $page->post_content ) {
+				wp_update_post( wp_slash( array( 'ID' => $page->ID, 'post_content' => $new ) ) );
+				$done[] = $page->post_name . ' (map)';
+			}
+		}
+		kses_init_filters();
+	}
+	$done = array_merge( $done, vf_refresh_pages( array( 'home', 'areas-we-serve', 'truck-load-planner', 'fuel-levy-calculator' ) ) );
+	update_option( 'vf_migrated_128', VF_VERSION . ': ' . implode( ', ', $done ), false );
+}
+add_action( 'init', 'vf_migrate_128', 125 );
+
 function vf_admin_menu() {
 	add_theme_page( __( 'Vertex Freight setup', 'vertex-freight' ), __( 'Vertex Freight setup', 'vertex-freight' ), 'edit_theme_options', 'vf-setup', 'vf_setup_page' );
 }
@@ -860,6 +927,8 @@ function vf_quote_form_shortcode() {
 		$msg = '<p class="form-msg" role="status">' . esc_html( sprintf( 'Thanks, your quote request has been sent. We will be in touch shortly. For urgent jobs call %s.', VF_PHONE ) ) . '</p>';
 	} elseif ( 'invalid' === $state ) {
 		$msg = '<p class="form-msg err" role="alert">' . esc_html__( 'Please fill in your name, phone and a valid email address, then send again.', 'vertex-freight' ) . '</p>';
+	} elseif ( 'limit' === $state ) {
+		$msg = '<p class="form-msg err" role="alert">' . esc_html( sprintf( 'You have sent several requests in a short time. Please wait a few minutes, or call %s.', VF_PHONE ) ) . '</p>';
 	} elseif ( 'error' === $state ) {
 		$msg = '<p class="form-msg err" role="alert">' . esc_html( sprintf( 'Your request could not be sent. Please email %1$s or call %2$s.', vf_quote_recipient(), VF_PHONE ) ) . '</p>';
 	}
@@ -883,7 +952,7 @@ function vf_tool_shortcode( $atts ) {
 		return '';
 	}
 	wp_enqueue_script( 'vf-tool-' . $id, get_template_directory_uri() . '/assets/tools/' . $id . '.js', array(), VF_VERSION, true );
-	return vf_resolve_tokens( vf_read_file( $file ) );
+	return str_replace( '{ASSET}', esc_url( get_template_directory_uri() . '/assets' ), vf_resolve_tokens( vf_read_file( $file ) ) );
 }
 add_shortcode( 'vf_tool', 'vf_tool_shortcode' );
 
@@ -904,13 +973,24 @@ function vf_handle_quote() {
 	$back = remove_query_arg( 'quote', $back );
 	$back = preg_replace( '/#.*$/', '', $back );
 
-	// Spam checks: hidden field filled in, or form sent within 3 seconds of loading.
+	// Spam checks: hidden field filled in, or form sent within 4 seconds of loading.
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing
 	$ts = isset( $_POST['vf_ts'] ) ? (int) $_POST['vf_ts'] : 0;
-	if ( '' !== vf_post_field( 'website' ) || ( $ts && ( time() - $ts ) < 3 ) ) {
+	if ( '' !== vf_post_field( 'website' ) || ( $ts && ( time() - $ts ) < 4 ) ) {
+		vf_log_blocked( 'Hidden field filled in or sent too fast', 9, array( 'Name' => vf_post_field( 'name', 120 ), 'Email' => vf_post_field( 'email', 160 ) ) );
 		wp_safe_redirect( add_query_arg( 'quote', 'sent', $back ) . '#quote' );
 		exit;
 	}
+
+	// Rate limit: at most 4 requests from one address in 15 minutes.
+	$ip       = vf_client_ip();
+	$rate_key = 'vf_q_' . md5( $ip );
+	$count    = (int) get_transient( $rate_key );
+	if ( $count >= 4 ) {
+		wp_safe_redirect( add_query_arg( 'quote', 'limit', $back ) . '#quote' );
+		exit;
+	}
+	set_transient( $rate_key, $count + 1, 15 * MINUTE_IN_SECONDS );
 
 	$name  = vf_post_field( 'name', 120 );
 	$phone = vf_post_field( 'phone', 40 );
@@ -935,6 +1015,22 @@ function vf_handle_quote() {
 		'Approx. weight'  => vf_post_field( 'weight', 80 ),
 		'Freight details' => $freight,
 	);
+	// Duplicate check: the same request sent twice within 10 minutes is only emailed once.
+	$dup_key = 'vf_qd_' . md5( strtolower( $email ) . '|' . $freight . '|' . $fields['Pickup'] . '|' . $fields['Delivery'] );
+	if ( get_transient( $dup_key ) ) {
+		wp_safe_redirect( add_query_arg( 'quote', 'sent', $back ) . '#quote' );
+		exit;
+	}
+
+	$reasons = array();
+	$score   = vf_spam_score( $fields, $ip, $back, $reasons );
+	if ( $score >= 4 ) {
+		vf_log_blocked( implode( ', ', $reasons ), $score, $fields );
+		wp_safe_redirect( add_query_arg( 'quote', 'sent', $back ) . '#quote' );
+		exit;
+	}
+	set_transient( $dup_key, 1, 10 * MINUTE_IN_SECONDS );
+
 	$body = "New quote request from the Vertex Freight website\n\n";
 	foreach ( $fields as $label => $value ) {
 		if ( '' !== $value ) {
@@ -942,6 +1038,10 @@ function vf_handle_quote() {
 		}
 	}
 	$subject = sprintf( 'Quote request: %s (%s)', $fields['Service'] ? $fields['Service'] : 'Transport', $name );
+	if ( $score >= 2 ) {
+		$subject = '[Possible spam] ' . $subject;
+		$body   .= "\nSpam check: this request looks like it could be spam (" . implode( ', ', $reasons ) . "). Check before replying.\n";
+	}
 	// Send from a clear website address instead of WordPress's default wordpress@ sender,
 	// and let Reply go straight to the customer.
 	$host       = preg_replace( '/^www\./', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
@@ -957,4 +1057,160 @@ function vf_handle_quote() {
 	exit;
 }
 add_action( 'admin_post_nopriv_vf_quote', 'vf_handle_quote' );
+
+function vf_client_ip() {
+	$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+	return filter_var( $ip, FILTER_VALIDATE_IP ) ? $ip : '0.0.0.0';
+}
+
+/**
+ * Scores a quote request for spam. 0 is clean; 2 to 3 is sent with a warning; 4 or more is blocked.
+ */
+function vf_spam_score( $fields, $ip, $permalink, &$reasons ) {
+	$score = 0;
+	$all   = implode( ' ', $fields );
+	$text  = strtolower( $fields['Name'] . ' ' . $fields['Company'] . ' ' . $fields['Pickup'] . ' ' . $fields['Delivery'] . ' ' . $fields['Freight details'] );
+
+	// Links, not counting links back to this website (for example a shared load plan).
+	$links  = preg_match_all( '~(https?://|www\.)~i', $all );
+	$links -= preg_match_all( '~https?://(www\.)?' . preg_quote( (string) wp_parse_url( home_url(), PHP_URL_HOST ), '~' ) . '~i', $all );
+	if ( $links >= 2 ) {
+		$score    += 4;
+		$reasons[] = 'several links';
+	} elseif ( 1 === $links ) {
+		$score    += 1;
+		$reasons[] = 'a link';
+	}
+
+	// Sales pitches for marketing, websites, finance and similar.
+	$phrases = array( 'seo', 'search engine', 'backlink', 'guest post', 'web design', 'website design', 'redesign your website', 'web development',
+		'app development', 'digital marketing', 'marketing agency', 'marketing services', 'social media marketing', 'social media management',
+		'lead generation', 'more leads', 'qualified leads', 'first page of google', 'google ranking', 'rank higher', 'rankings', 'website traffic',
+		'boost your traffic', 'increase your sales', 'grow your business', 'virtual assistant', 'outsourc', 'offshore team', 'business loan',
+		'merchant cash', 'funding approval', 'crypto', 'bitcoin', 'forex', 'casino', 'betting', 'viagra', 'dating site', 'unsubscribe',
+		'opt out', 'special offer', 'free trial', 'free audit', 'free consultation', 'domain name', 'web hosting', 'chatbot', 'explainer video',
+		'video marketing', 'press release', 'directory listing', 'google maps listing', 'google business profile', 'reviews for your business' );
+	$hits    = array();
+	foreach ( $phrases as $phrase ) {
+		if ( preg_match( '/\b' . preg_quote( $phrase, '/' ) . '/i', $text ) ) {
+			$hits[] = $phrase;
+		}
+	}
+	if ( count( $hits ) >= 2 ) {
+		$score    += 4;
+		$reasons[] = 'sales pitch wording (' . implode( ', ', array_slice( $hits, 0, 4 ) ) . ')';
+	} elseif ( 1 === count( $hits ) ) {
+		$score    += 2;
+		$reasons[] = 'sales pitch wording (' . $hits[0] . ')';
+	}
+
+	if ( preg_match( '/[\p{Cyrillic}\p{Han}\p{Hangul}]/u', $all ) ) {
+		$score    += 3;
+		$reasons[] = 'foreign-script text';
+	}
+	if ( preg_match( '/\d|https?:|www\./i', $fields['Name'] ) || mb_strlen( $fields['Name'] ) > 60 ) {
+		$score    += 2;
+		$reasons[] = 'unusual name';
+	}
+	$digits = strlen( preg_replace( '/\D/', '', $fields['Phone'] ) );
+	if ( $digits < 8 || $digits > 15 ) {
+		$score    += 2;
+		$reasons[] = 'unusual phone number';
+	}
+	$domain = strtolower( substr( strrchr( $fields['Email'], '@' ), 1 ) );
+	if ( in_array( $domain, array( 'mailinator.com', 'guerrillamail.com', '10minutemail.com', 'tempmail.com', 'temp-mail.org', 'yopmail.com', 'trashmail.com', 'sharklasers.com', 'getnada.com', 'dispostable.com' ), true ) ) {
+		$score    += 2;
+		$reasons[] = 'throwaway email address';
+	}
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- set by site.js; most bots don't run scripts.
+	if ( empty( $_POST['vf_js'] ) ) {
+		$score    += 1;
+		$reasons[] = 'sent without JavaScript';
+	}
+
+	// Akismet, when it's active on the site.
+	if ( class_exists( 'Akismet' ) && method_exists( 'Akismet', 'http_post' ) && method_exists( 'Akismet', 'get_api_key' ) && Akismet::get_api_key() ) {
+		try {
+			$query = http_build_query(
+				array(
+					'blog'                 => home_url(),
+					'user_ip'              => $ip,
+					'user_agent'           => isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '',
+					'referrer'             => isset( $_SERVER['HTTP_REFERER'] ) ? esc_url_raw( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : '',
+					'permalink'            => $permalink,
+					'comment_type'         => 'contact-form',
+					'comment_author'       => $fields['Name'],
+					'comment_author_email' => $fields['Email'],
+					'comment_content'      => trim( $fields['Company'] . "\n" . $fields['Freight details'] ),
+					'blog_lang'            => get_locale(),
+					'blog_charset'         => get_option( 'blog_charset' ),
+				)
+			);
+			$res = Akismet::http_post( $query, 'comment-check' );
+			if ( is_array( $res ) && isset( $res[1] ) && 'true' === trim( (string) $res[1] ) ) {
+				$score    += 5;
+				$reasons[] = 'Akismet spam check';
+			}
+		} catch ( Throwable $e ) {
+			unset( $e ); // Akismet unavailable: rely on the other checks.
+		}
+	}
+	return $score;
+}
+
+/**
+ * Keeps the last 50 blocked requests so a real one blocked by mistake can still be found.
+ */
+function vf_log_blocked( $reason, $score, $fields ) {
+	$log = get_option( 'vf_blocked_quotes', array() );
+	if ( ! is_array( $log ) ) {
+		$log = array();
+	}
+	array_unshift(
+		$log,
+		array(
+			'time'    => time(),
+			'reason'  => (string) $reason,
+			'score'   => (int) $score,
+			'fields'  => array_map(
+				function ( $v ) {
+					return mb_substr( (string) $v, 0, 1000 );
+				},
+				array_filter( (array) $fields, 'strlen' )
+			),
+		)
+	);
+	update_option( 'vf_blocked_quotes', array_slice( $log, 0, 50 ), false );
+}
+
+function vf_blocked_admin_menu() {
+	add_management_page( 'Blocked quote requests', 'Blocked quotes', 'manage_options', 'vf-blocked-quotes', 'vf_blocked_admin_page' );
+}
+add_action( 'admin_menu', 'vf_blocked_admin_menu' );
+
+function vf_blocked_admin_page() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	if ( isset( $_POST['vf_clear_blocked'] ) && check_admin_referer( 'vf_clear_blocked' ) ) {
+		delete_option( 'vf_blocked_quotes' );
+	}
+	$log = get_option( 'vf_blocked_quotes', array() );
+	echo '<div class="wrap"><h1>Blocked quote requests</h1><p>Quote form messages the website treated as spam and did not email to you. The last 50 are kept here in case a real enquiry was caught by mistake.</p>';
+	if ( empty( $log ) ) {
+		echo '<p><strong>Nothing has been blocked.</strong></p></div>';
+		return;
+	}
+	echo '<table class="widefat striped"><thead><tr><th>When</th><th>Why</th><th>Details</th></tr></thead><tbody>';
+	foreach ( $log as $row ) {
+		$details = '';
+		foreach ( (array) $row['fields'] as $k => $v ) {
+			$details .= '<strong>' . esc_html( $k ) . ':</strong> ' . nl2br( esc_html( $v ) ) . '<br>';
+		}
+		echo '<tr><td>' . esc_html( wp_date( 'j M Y, g:i a', (int) $row['time'] ) ) . '</td><td>' . esc_html( $row['reason'] ) . '</td><td>' . $details . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+	}
+	echo '</tbody></table><form method="post" style="margin-top:16px">';
+	wp_nonce_field( 'vf_clear_blocked' );
+	echo '<button class="button" type="submit" name="vf_clear_blocked" value="1">Clear the list</button></form></div>';
+}
 add_action( 'admin_post_vf_quote', 'vf_handle_quote' );

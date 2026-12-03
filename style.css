@@ -4,7 +4,7 @@ Theme URI: https://vertexfreight.com.au
 Author: Vertex Freight Pty Ltd
 Author URI: https://vertexfreight.com.au
 Description: Custom theme for Vertex Freight. When activated it creates every website page (home, about, careers, services incl. contract logistics and local delivery, fleet, safety, areas we serve, FAQs, contact), sets the home page and permalinks, adds the quote form and outputs SEO titles, meta descriptions and structured data. Re-run setup any time from Appearance > Vertex Freight setup.
-Version: 1.2.7
+Version: 1.2.8
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
@@ -86,7 +86,7 @@ p{margin:0 0 1em}
 .btn .ic{width:18px;height:18px}
 .btn-primary{background:var(--sky);color:var(--deeper)}.btn-primary:hover{background:#8DBBF1;color:var(--deeper)}
 .btn-ghost{border-color:rgba(255,255,255,.5);color:#fff}.btn-ghost:hover{background:rgba(255,255,255,.1);color:#fff}
-.btn-line{border-color:var(--slate);color:var(--slate)}.btn-line:hover{background:var(--slate);color:#fff}
+.btn-line{border-color:var(--slate);color:var(--slate);background-color:transparent}.btn-line:hover{background:var(--slate);color:#fff}
 .btn-sm{min-height:42px;padding:0 18px}
 .btn-block{width:100%}
 .btn-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
@@ -224,6 +224,23 @@ ul.checks{list-style:none;padding:0;margin:0 0 1.3em}
 .ausmap .home-label{fill:#fff;font:700 30px var(--fh)}
 @keyframes vf-flow{to{stroke-dashoffset:-32}}
 @media (prefers-reduced-motion:reduce){.ausmap .routes path{animation:none}}
+.map-grid-nsw{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.nswmap{display:block;width:100%;height:auto;max-width:560px;margin-inline:auto}
+.nswmap .sea{fill:#DCE7F4}
+.nswmap .land{fill:#fff;stroke:#9FB3CA;stroke-width:1.5;stroke-linejoin:round}
+.nswmap .region{fill:#D3DDE9;font:700 22px var(--fh);letter-spacing:.08em}
+.nswmap .ocean{fill:#7C97B8;font:italic 600 15px var(--fb)}
+.nswmap .routes path{fill:none;stroke:var(--steel);stroke-width:3;stroke-dasharray:8 6;stroke-linecap:round;animation:vf-flow 1.6s linear infinite}
+.nswmap .dest{fill:var(--deep)}
+.nswmap .start{fill:#fff;stroke:var(--steel);stroke-width:3.5}
+.nswmap .home{fill:var(--sky);stroke:var(--deep);stroke-width:3}
+.nswmap .home-ring{fill:none;stroke:var(--steel);stroke-width:2.5;opacity:.6}
+.nswmap .labels text{fill:var(--ink);font:600 17px var(--fb);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.nswmap .home-label{fill:var(--ink);font:700 22px var(--fh);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.nswmap .legend rect{fill:#fff;stroke:var(--line)}
+.nswmap .legend text{fill:var(--body);font:500 14.5px var(--fb)}
+@media (prefers-reduced-motion:reduce){.nswmap .routes path{animation:none}}
+@media (max-width:860px){.map-grid-nsw{grid-template-columns:1fr}}
 .map-copy p{font-size:1.08rem}
 @media (max-width:860px){.map-grid{grid-template-columns:1fr}.map-fig{max-width:520px}}
 
@@ -478,7 +495,40 @@ a.page-numbers:hover{border-color:var(--steel);color:var(--steel)}
 .tool-out .out-note{color:#BFD0E4;margin-top:auto;padding-top:18px}
 .out-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .tool-out .btn-line{border-color:rgba(255,255,255,.55);color:#fff}.tool-out .btn-line:hover{background:#fff;color:var(--deep)}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.seg label{position:relative;cursor:pointer;display:block}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:flex;flex-direction:column;gap:3px;height:100%;padding:12px 14px;border:1.5px solid #BFCBDA;border-radius:8px;background:#fff}
+.seg b{font:700 1.08rem/1.2 var(--fh);color:var(--ink)}
+.seg small{font-size:13.5px;line-height:1.35;color:var(--muted)}
+.seg input:checked+span{border-color:var(--steel);background:#EEF4FC;box-shadow:inset 0 0 0 1px var(--steel)}
+.seg input:focus-visible+span{outline:3px solid var(--sky);outline-offset:2px}
+.tf-pre .tf-unit{border-left:0;border-right:1px solid var(--line)}
+.levy-table{grid-column:1/-1;border-top:1px solid var(--line);padding:clamp(20px,3vw,32px);background:#fff}
+.levy-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px 24px;margin-bottom:10px}
+.levy-head h3{font-size:1.3rem;margin:0 0 4px}.levy-head p{margin:0;max-width:62ch;font-size:15px;color:var(--muted)}
+.levy-opts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.levy-opts label{font-size:14.5px;font-weight:600}
+.levy-opts select{width:auto;min-height:42px}
+.levy-basis{font-size:14.5px;color:var(--body);margin:0 0 10px}
+.levy-table table{width:100%;max-width:560px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.levy-table th,.levy-table td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line)}
+.levy-table th{background:var(--tint);font-size:14px}
+.levy-table tr.is-cur td{background:#EEF4FC;font-weight:700}
+.levy-table tr.is-cur span{margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--slate);color:#fff;font:600 12px var(--fb)}
+.levy-brand{display:none}
 @media (max-width:860px){.tool-levy{grid-template-columns:1fr}}
+@media (max-width:520px){.seg{grid-template-columns:1fr}}
+@media print{
+ body.fl-printing{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body.fl-printing .topbar,body.fl-printing .site-header,body.fl-printing .site-footer,body.fl-printing .mobile-cta,
+ body.fl-printing main>section:not(.tool-band),body.fl-printing .tool-form,body.fl-printing .tool-out,body.fl-printing .levy-opts{display:none!important}
+ body.fl-printing .tool-band{padding:0}
+ body.fl-printing .tool-levy{display:block;border:0}
+ body.fl-printing .levy-table{border:0;padding:0}
+ body.fl-printing .levy-brand{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:10px;margin-bottom:14px;border-bottom:3px solid #1F3149;font-size:11.5px;text-align:right}
+ .levy-brand img{width:160px;height:auto}
+}
 
 /* truck load planner */
 .lp-grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;align-items:start}
@@ -544,7 +594,7 @@ a.page-numbers:hover{border-color:var(--steel);color:var(--steel)}
 .lp-tray b{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;border-radius:5px;font:700 15px var(--fh)}
 .lp-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .lp-msg{min-height:1.5em;margin:10px 0 0;font-size:15px;font-weight:500;color:var(--slate)}
-.lp-print-list{display:none}
+.lp-print-list,.lp-print-head{display:none}
 @media (max-width:980px){
  .lp-grid{grid-template-columns:1fr;gap:18px}
  .lp-side{display:contents}
@@ -556,6 +606,18 @@ a.page-numbers:hover{border-color:var(--steel);color:var(--steel)}
  .lp-actions .btn{flex:1 1 100%}
 }
 @media print{
+ @page{margin:12mm}
+ body.lp-printing{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body.lp-printing .lp-print-head{display:flex!important;align-items:center;justify-content:space-between;gap:20px;padding-bottom:10px;margin-bottom:12px;border-bottom:3px solid #1F3149}
+ .lp-print-head img{width:170px;height:auto}
+ .lp-print-co{display:flex;flex-direction:column;align-items:flex-end;font-size:11.5px;color:#2A3950;line-height:1.35}
+ .lp-print-co strong{font:700 15px var(--fh);color:#17243A}
+ body.lp-printing .tool-lp{display:flex;flex-direction:column}
+ body.lp-printing .lp-print-head{order:-1}
+ .lp-print-title h2{font-size:20px;margin:0 0 4px}
+ .lp-print-title p{font-size:12px;margin:0 0 10px;color:#2A3950}
+ .lp-print-foot{margin-top:14px;padding-top:8px;border-top:1px solid #bbb;font-size:11px;color:#2A3950}
+ body.lp-printing .lp-stats dl{grid-template-columns:repeat(4,1fr)}
  body.lp-printing .topbar,body.lp-printing .site-header,body.lp-printing .site-footer,body.lp-printing .mobile-cta,
  body.lp-printing main>section:not(.tool-band),body.lp-printing .lp-side,body.lp-printing .lp-toolbar,body.lp-printing .lp-actions,
  body.lp-printing .lp-selected,body.lp-printing .lp-msg,body.lp-printing .lp-tray{display:none!important}
