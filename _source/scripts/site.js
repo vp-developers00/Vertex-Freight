@@ -21,6 +21,22 @@
     });
   });
 
+  // Prefill the quote form when a visitor arrives from one of the free tools.
+  var qf = document.querySelector('form.quote-form');
+  if (qf && window.URLSearchParams) {
+    var qs = new URLSearchParams(window.location.search);
+    var put = function (sel, v) {
+      var f = qf.querySelector(sel);
+      if (f && v && !f.value) f.value = v.slice(0, f.maxLength > 0 ? f.maxLength : 3000);
+    };
+    put('#q-freight', qs.get('vf_freight'));
+    put('#q-weight', qs.get('vf_weight'));
+    var combo = qs.get('vf_combo'), cs = qf.querySelector('#q-combo');
+    if (combo && cs) {
+      Array.prototype.forEach.call(cs.options, function (o) { if (o.text.indexOf(combo) === 0) cs.value = o.value; });
+    }
+  }
+
   // Static preview only: forms with data-mailto open the visitor's email app.
   // The WordPress theme posts the form to the server and emails it instead.
   var form = document.querySelector('form.quote-form[data-mailto]');

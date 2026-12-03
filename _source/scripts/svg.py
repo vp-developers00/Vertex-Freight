@@ -29,6 +29,8 @@ _IC = {
     'check': '<path d="M5 12.5l4.5 4.5L19 7"/>',
     'handshake': '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M21.5 20a6.5 6.5 0 0 0-4-6"/>',
     'calendar': '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    'pump': '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12M6 8h6"/><path d="M14 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
+    'plan': '<rect x="3" y="6" width="18" height="12" rx="1.5"/><path d="M8.5 6v12M14 6v12M3 12h11"/>',
     'pallet': '<rect x="4" y="4" width="16" height="11" rx="1"/><path d="M3 15h18M5 15v5M12 15v5M19 15v5M3 20h18"/>',
 }
 

@@ -32,6 +32,7 @@ NAV = [
     ('fleet', 'Our fleet', None),
     ('safety-compliance', 'Safety and compliance', None),
     ('areas-we-serve', 'Areas we serve', None),
+    ('tools', 'Tools', [('tools', 'All free tools'), ('truck-load-planner', 'Truck load planner'), ('fuel-levy-calculator', 'Fuel levy calculator')]),
     ('contact', 'Contact', None),
 ]
 
@@ -73,7 +74,8 @@ def faq_html(faqs, heading='Common questions', h='h2'):
 OTHER = {'fleet': ('Our fleet', 'layers'), 'safety-compliance': ('Safety and compliance', 'shield'),
          'areas-we-serve': ('Areas we serve', 'pin'), 'about': ('About Vertex Freight', 'driver'),
          'faq': ('FAQs', 'chat'), 'contact': ('Contact and quotes', 'phone'), 'services': ('All services', 'truck'),
-         'careers': ('Careers', 'card')}
+         'careers': ('Careers', 'card'), 'tools': ('Free tools', 'gauge'),
+         'truck-load-planner': ('Truck load planner', 'plan'), 'fuel-levy-calculator': ('Fuel levy calculator', 'pump')}
 
 
 def label_of(slug):
@@ -737,6 +739,109 @@ f'''<section class="band"><div class="wrap cols contact-cols"><div class="form-w
 </ul><p class="small">{SITE['legal']}<br>ABN {SITE['abn']}</p></div>
 <div class="side-card side-card-plain"><h2>For the fastest quote</h2>
 {checklist(['Pickup and delivery locations', 'What the freight is', 'Weight and dimensions', 'Loading and unloading method', 'Dates and delivery window'])}</div></aside></div></section>''',
+])
+
+# ---- FREE TOOLS
+TOOL_CARDS = [
+    ('truck-load-planner', 'plan', 'Truck load planner',
+     'Choose a rigid, semi-trailer or B-double, add your pallets or freight, and see what fits, the best layout and the order to load it. Number and label every item.',
+     'Open the load planner'),
+    ('fuel-levy-calculator', 'pump', 'Fuel levy calculator',
+     'Work out a fuel levy from your base and current diesel prices and the fuel share of your rate, with optional GST and fuel tax credit adjustments.',
+     'Open the fuel levy calculator'),
+]
+
+page(slug='tools', label='Free tools', file='tools',
+     seo_title='Free Transport and Freight Tools | Vertex Freight',
+     desc='Free tools for freight and transport in Australia: plan pallets on a truck with the load planner and work out fuel levies. No sign-up, works on your phone.',
+     body=[
+page_hero('Free tools for freight and transport', 'Practical tools built by a Newcastle transport team and free for anyone to use. No sign-up, nothing to install, and they work on your phone.', [('Free tools', 'tools')],
+          buttons='<div class="btn-row"><a class="btn btn-primary" href="[[truck-load-planner]]">Truck load planner</a><a class="btn btn-ghost" href="[[fuel-levy-calculator]]">Fuel levy calculator</a></div>'),
+'<section class="band"><div class="wrap"><div class="svc-cards tool-cards">' + ''.join(
+    f'<article class="svc-card">{icon(ic)}<h2><a href="[[{s}]]">{t}</a></h2><p>{d}</p><a class="text-link" href="[[{s}]]">{cta}</a></article>'
+    for s, ic, t, d, cta in TOOL_CARDS) + '</div></div></section>',
+two_col('''<h2>Why we built them</h2>
+<p>Planning a load or checking a fuel levy shouldn't need a spreadsheet or a paid subscription. We use these calculations every day, so we've made them free for transport companies, dispatchers and businesses that ship goods.</p>
+<p>Everything you enter stays in your own browser. We only see a plan if you choose to send it to us with a quote request.</p>
+<h2>Need a truck for the load?</h2>
+<p>Once you know what you're moving, we can move it. Vertex Freight runs <a href="[[local-delivery]]">local delivery</a> in Newcastle and Sydney, <a href="[[linehaul-transport]]">linehaul</a>, <a href="[[interstate-transport]]">interstate</a> and <a href="[[point-to-point-transport]]">full loads</a>, 24 hours a day.</p>'''),
+cta_band(),
+])
+
+planner_faqs = [
+    ('How many pallets fit on a semi-trailer?', 'A 45 ft (13.7 m) semi-trailer takes 22 Australian standard pallets, two across and 11 deep. A 48 ft (14.6 m) trailer takes 24. Inside measurements vary, so enter your own trailer size in the planner for an exact answer.'),
+    ('How many pallets fit on a B-double?', 'About 34 Australian standard pallets on a common set-up, with 12 on the lead trailer and 22 on the rear trailer. Trailer lengths vary, so enter your own sizes for an exact answer.'),
+    ('What size is an Australian standard pallet?', 'An Australian standard pallet is 1165 x 1165 mm, and two fit side by side across a standard trailer. A Euro pallet is 1200 x 800 mm, and three fit across most trailers with the long side running along the trailer.'),
+    ('Does the planner check axle weights or stacking?', 'No. It plans floor space and total weight only. Axle loads depend on where the weight sits and on your truck, so use the plan as a guide and always follow the NHVR Load Restraint Guide and your truck\'s limits.'),
+    ('Is my plan saved or shared with Vertex Freight?', 'Your plan is saved in your own browser so it is still there when you come back. We only see it if you send it to us with a quote request.'),
+]
+
+page(slug='truck-load-planner', label='Truck load planner', file='truck-load-planner', parent='tools', tool=True,
+     seo_title='Truck Load Planner and Pallet Calculator | Vertex Freight',
+     desc='Free truck load planner for Australian pallets and freight. Pick a rigid, semi or B-double, add your items, and see what fits and the order to load it.',
+     faqs=planner_faqs,
+     body=[
+page_hero('Truck load planner', 'See what fits before the truck arrives. Choose a rigid, semi-trailer or B-double, add your pallets or freight, and the planner shows the best layout and the order to load it. Free, with no sign-up.', [('Free tools', 'tools'), ('Truck load planner', 'truck-load-planner')], buttons=''),
+'<section class="band tool-band"><div class="wrap">{{TOOL:load-planner}}</div></section>',
+two_col(f'''<h2>How to use the load planner</h2>
+<ol class="steps-list">
+<li><strong>Choose the truck.</strong> Pick a rigid, semi-trailer or B-double, or enter the inside length and width of your own truck body or trailer.</li>
+<li><strong>Add your items.</strong> Choose Australian pallets, Euro pallets or a custom size, enter the weight and how many, and add a reference such as an order number or customer.</li>
+<li><strong>Auto-arrange.</strong> The planner packs everything from the front of the deck and tells you if anything won't fit.</li>
+<li><strong>Adjust by hand.</strong> Drag items to move them, double-tap or use Rotate to turn them, and turn on loading order to see which item goes on first.</li>
+<li><strong>Share or print.</strong> Copy a link to the plan, print it or save it as a PDF, or send it to us with a quote request.</li>
+</ol>
+<h2>Truck sizes and pallet spaces</h2>
+<div class="scroll"><table class="lanes spec"><thead><tr><th>Truck</th><th>Inside length used</th><th>Australian pallets</th></tr></thead><tbody>
+<tr><td>Rigid truck, 10 pallets</td><td>6.4 m</td><td>10</td></tr>
+<tr><td>Rigid truck, 12 pallets</td><td>7.4 m</td><td>12</td></tr>
+<tr><td>Rigid truck, 14 pallets</td><td>8.5 m</td><td>14</td></tr>
+<tr><td>Semi-trailer, 45 ft</td><td>13.7 m</td><td>22</td></tr>
+<tr><td>Semi-trailer, 48 ft</td><td>14.6 m</td><td>24</td></tr>
+<tr><td>B-double</td><td>7.7 m + 13.0 m</td><td>34 (12 + 22)</td></tr>
+</tbody></table></div>
+<p class="note">These are the typical sizes the planner starts with. Inside measurements vary between body builders, so measure your own truck for an exact plan.</p>
+<h2>Australian and Euro pallets</h2>
+<p>The Australian standard pallet is 1165 x 1165 mm, and two sit side by side across a standard trailer. The Euro pallet is 1200 x 800 mm. Loaded with the long side along the trailer, three fit across. Turned the other way, two fit across. The planner tries both ways when it arranges a load.</p>
+<h2>Tips for planning a load</h2>
+{checklist(['Use the reference field to group items by customer or drop, so the plan matches the delivery run.', 'Plan multi-drop loads so the first delivery is the easiest to reach when the truck arrives.', 'Keep heavy items low and spread the weight along the deck rather than bunching it at one end.', 'Leave room for gates, straps and other load restraint equipment.', 'Check the total weight against your truck\'s payload, not just the floor space.'])}
+<h2>What the planner doesn't do</h2>
+<p>It works on floor space and total weight. It doesn't check stacking height, axle weights or load restraint, which depend on your truck and the freight. Use the plan as a guide and follow the NHVR <a href="https://www.nhvr.gov.au/load-restraint-guide">Load Restraint Guide</a>.</p>
+{faq_html(planner_faqs)}
+{related(['point-to-point-transport', 'local-delivery', 'fleet', 'contact'], 'Need a truck for it?')}'''),
+cta_band('Got a load to move?', f'Send us your plan with a quote request, or call {P}. We run rigids, semi-trailers and B-doubles from Newcastle, 24/7.'),
+])
+
+levy_faqs = [
+    ('How is a fuel levy calculated?', 'The usual method is: current fuel price minus base fuel price, divided by the base price, multiplied by the share of the rate that is fuel. If fuel has risen 20% and fuel is 30% of the rate, the levy is 6%.'),
+    ('What fuel price should I use?', 'Use one published source for both the base and the current price so they compare fairly. Many businesses use the Australian Institute of Petroleum\'s terminal gate prices, which are published for each capital city.'),
+    ('What fuel share should I use?', 'The part of your cost of running the truck that goes on fuel. It differs between local delivery and linehaul and between trucks, so work it out from your own costs rather than a rule of thumb.'),
+    ('Should the calculation include GST and fuel tax credits?', 'If you are registered for GST and claim fuel tax credits, your real fuel cost is lower than the pump price. The net fuel cost option removes GST and the credit before working out the levy, which gives a higher percentage for the same price rise. Check how your agreement defines it.'),
+    ('How often should a fuel levy be reviewed?', 'Weekly or monthly reviews track the market most closely. Whatever you choose, agree the price source, the base price and the review timing in writing.'),
+]
+
+page(slug='fuel-levy-calculator', label='Fuel levy calculator', file='fuel-levy-calculator', parent='tools', tool=True,
+     seo_title='Fuel Levy Calculator for Freight and Transport | Vertex Freight',
+     desc='Free fuel levy calculator for Australian freight. Enter your base and current diesel prices and the fuel share of your rate to get the levy and dollar cost.',
+     faqs=levy_faqs,
+     body=[
+page_hero('Fuel levy calculator', 'Work out a fair fuel levy in seconds. Enter the diesel price your rates were set at, today\'s price and how much of the rate is fuel. The calculator does the rest. Free, with no sign-up.', [('Free tools', 'tools'), ('Fuel levy calculator', 'fuel-levy-calculator')], buttons=''),
+'<section class="band tool-band"><div class="wrap">{{TOOL:fuel-levy}}</div></section>',
+two_col(f'''<h2>How the fuel levy is calculated</h2>
+<p>A fuel levy passes changes in the fuel price through to the freight rate without renegotiating the whole rate. The common method is:</p>
+<p class="formula">Fuel levy % = (current price − base price) ÷ base price × fuel share of the rate</p>
+<p>For example, if your rates were set when diesel was 180.0 c/L, today's price is 229.8 c/L and fuel makes up 30% of the rate, the levy is (229.8 − 180.0) ÷ 180.0 × 30% = 8.3%. On a $1,000 charge, that adds $83.00. The calculator above is pre-filled with these example figures.</p>
+<h2>Choosing a base price and fuel share</h2>
+<p>The base price is the fuel price built into your current rates, usually the price on the date the rates were agreed. The fuel share is the part of the cost of running the truck that goes on fuel. Work it out from your own figures: it is usually higher for long-distance linehaul than for stop-start local delivery.</p>
+<h2>Which fuel price to use</h2>
+<p>Use one published source for both prices so they compare fairly. Many businesses use the Australian Institute of Petroleum's <a href="https://aip.com.au/pricing/terminal-gate-prices/">terminal gate prices</a>. For where prices sit now, see our <a href="[[news]]">transport news and updates</a>.</p>
+<h2>GST and fuel tax credits</h2>
+<p>If your business is registered for GST and claims fuel tax credits, the real cost of fuel is less than the price at the bowser. Tick the net fuel cost option to take out GST and the fuel tax credit before the levy is worked out. The credit rate for diesel used in heavy vehicles on public roads has been 21.3 cents a litre since 3 August 2026. Rates change, so check the current rate on the <a href="https://www.ato.gov.au/businesses-and-organisations/income-deductions-and-concessions/incentives-and-concessions/fuel-schemes/fuel-tax-credits-business/rates-business">ATO website</a>. This is general information, not tax advice.</p>
+<h2>Reviewing your levy</h2>
+{checklist(['Agree the price source, base price and fuel share in writing.', 'Review on a set day each week or month.', 'Apply the levy both ways, so it comes down when prices fall.', 'Show the levy as a separate line on invoices.'])}
+{faq_html(levy_faqs)}
+{related(['contract-logistics', 'linehaul-transport', 'interstate-transport', 'contact'], 'Related services')}'''),
+cta_band('Looking for a transport partner?', f'Contract transport, local delivery, linehaul and interstate freight from Newcastle, with clear rates. Call {P}, 24/7.'),
 ])
 
 # ---- PRIVACY

@@ -2,6 +2,9 @@
 import json, os, re, shutil, html
 from content import SITE, PAGES, SERVICES, NAV, REDIRECTS, cta_band
 from svg import icon, chevrons_bg
+from tools import TOOLS
+
+TOOL_RE = re.compile(r'\{\{TOOL:([a-z-]+)\}\}')
 
 ROOT = '/home/claude/vf'
 ASSETS = f'{ROOT}/assets'
@@ -69,7 +72,7 @@ def header_html(target, cur_slug=None):
 def footer_html(year):
     svc = ''.join(f'<li><a href="[[{s}]]">{l}</a></li>' for s, l, _, _ in SERVICES)
     comp = ''.join(f'<li><a href="[[{s}]]">{l}</a></li>' for s, l in [
-        ('about', 'About us'), ('careers', 'Careers'), ('news', 'News'), ('fleet', 'Our fleet'), ('safety-compliance', 'Safety and compliance'),
+        ('about', 'About us'), ('careers', 'Careers'), ('news', 'News'), ('tools', 'Free tools'), ('fleet', 'Our fleet'), ('safety-compliance', 'Safety and compliance'),
         ('areas-we-serve', 'Areas we serve'), ('faq', 'FAQs'), ('contact', 'Contact'), ('privacy-policy', 'Privacy policy')])
     return (f'<footer class="site-footer"><div class="wrap ft-grid">'
             f'<div class="ft-brand"><img src="{{ASSET}}/vertex-freight-logo-white.png" width="720" height="264" alt="Vertex Freight">'
@@ -131,6 +134,12 @@ def page_nodes(p, base):
                       'description': p['desc'], 'url': url, 'provider': {'@id': base + '/#business'},
                       'areaServed': [{'@type': 'Country', 'name': 'Australia'}, {'@type': 'State', 'name': 'New South Wales'},
                                      {'@type': 'City', 'name': 'Newcastle'}]})
+    if p.get('tool'):
+        nodes.append({'@type': 'WebApplication', '@id': url + '#app', 'name': p['label'], 'url': url, 'description': p['desc'],
+                      'applicationCategory': 'BusinessApplication', 'operatingSystem': 'Any web browser', 'browserRequirements': 'Requires JavaScript',
+                      'isAccessibleForFree': True, 'inLanguage': 'en-AU',
+                      'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'AUD'},
+                      'provider': {'@id': base + '/#business'}, 'publisher': {'@id': base + '/#business'}})
     if p['faqs']:
         nodes.append({'@type': 'FAQPage', '@id': url + '#faq', 'mainEntity': [
             {'@type': 'Question', 'name': strip_tags(q), 'acceptedAnswer': {'@type': 'Answer', 'text': strip_tags(a)}} for q, a in p['faqs']]})
@@ -169,6 +178,7 @@ def build_static():
         (shutil.copytree if os.path.isdir(f'{ASSETS}/{f}') else shutil.copy)(f'{ASSETS}/{f}', f'{STATIC}/assets/{f}', **({'dirs_exist_ok': True} if os.path.isdir(f'{ASSETS}/{f}') else {}))
     shutil.copy(f'{ROOT}/scripts/style.css', f'{STATIC}/assets/style.css')
     shutil.copy(f'{ROOT}/scripts/site.js', f'{STATIC}/assets/site.js')
+    shutil.copytree(f'{ROOT}/scripts/tools', f'{STATIC}/assets/tools', dirs_exist_ok=True)
     graph_site = site_nodes(D, D + '/assets/vertex-freight-logo.png', D + '/assets/og-image.jpg')
     extra = [dict(slug='404', label='Page not found', seo_title='Page not found | Vertex Freight', desc='The page you were looking for could not be found.', faqs=[], noindex=True,
                   body=[f'<section class="page-hero">{chevrons_bg()}<div class="wrap"><h1>We couldn\'t find that page</h1>'
@@ -199,8 +209,12 @@ def build_static():
             f'<script type="application/ld+json">{json.dumps(graph, ensure_ascii=False)}</script>',
             '</head><body>',
         ]
-        body = (header_html('static', slug) + '<main id="main">' + body_html(p).replace('{{QUOTE_FORM}}', quote_form('static'))
-                + '</main>' + footer_html('2026') + '<script src="assets/site.js"></script></body></html>')
+        main = body_html(p).replace('{{QUOTE_FORM}}', quote_form('static'))
+        tool_ids = TOOL_RE.findall(main)
+        main = TOOL_RE.sub(lambda mt: TOOLS[mt.group(1)](), main)
+        scripts = ''.join(f'<script src="assets/tools/{t}.js" defer></script>' for t in tool_ids)
+        body = (header_html('static', slug) + '<main id="main">' + main
+                + '</main>' + footer_html('2026') + '<script src="assets/site.js"></script>' + scripts + '</body></html>')
         out = ''.join(head) + res_static(body).replace('{ASSET}', 'assets')
         open(f'{STATIC}/{fname}', 'w').write(out)
     # sitemap + robots (for static hosting)
@@ -218,6 +232,10 @@ def build_wp():
     for f in os.listdir(ASSETS):
         (shutil.copytree if os.path.isdir(f'{ASSETS}/{f}') else shutil.copy)(f'{ASSETS}/{f}', f'{THEME}/assets/{f}')
     shutil.copy(f'{ROOT}/scripts/site.js', f'{THEME}/assets/site.js')
+    shutil.copytree(f'{ROOT}/scripts/tools', f'{THEME}/assets/tools')
+    os.makedirs(f'{THEME}/inc/tools')
+    for tid, fn in TOOLS.items():
+        open(f'{THEME}/inc/tools/{tid}.html', 'w').write(res_wpcontent(fn()))
     shutil.copy(f'{ROOT}/scripts/wp/screenshot.png', f'{THEME}/screenshot.png')
     shutil.copy(f'{ROOT}/scripts/wp/README.txt', f'{THEME}/README.txt')
     theme_head = open(f'{ROOT}/scripts/wp/theme-header.txt').read()
@@ -246,6 +264,7 @@ def build_wp():
         blocks = []
         for sec in p['body']:
             sec = sec.replace('{{QUOTE_FORM}}', '[vertex_quote_form]')
+            sec = TOOL_RE.sub(lambda mt: '[vf_tool id="%s"]' % mt.group(1), sec)
             blocks.append('<!-- wp:html -->\n' + res_wpcontent(sec) + '\n<!-- /wp:html -->')
         fname = (p['slug'] or 'home') + '.html'
         content = '\n\n'.join(blocks)

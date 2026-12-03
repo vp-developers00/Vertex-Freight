@@ -4,7 +4,7 @@ Theme URI: https://vertexfreight.com.au
 Author: Vertex Freight Pty Ltd
 Author URI: https://vertexfreight.com.au
 Description: Custom theme for Vertex Freight. When activated it creates every website page (home, about, careers, services incl. contract logistics and local delivery, fleet, safety, areas we serve, FAQs, contact), sets the home page and permalinks, adds the quote form and outputs SEO titles, meta descriptions and structured data. Re-run setup any time from Appearance > Vertex Freight setup.
-Version: 1.2.6
+Version: 1.2.7
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
@@ -61,7 +61,7 @@ p{margin:0 0 1em}
 .sub a{display:block;padding:9px 12px;border-radius:6px}.sub a:hover,.sub a[aria-current]{background:var(--tint);color:var(--slate)}
 .sub-toggle,.nav-toggle,.hdr-call{display:none}
 .mobile-cta{display:none}
-@media (max-width:1060px){
+@media (max-width:1199px){
  .topbar .tb-left{display:none}.topbar .wrap{justify-content:center}
  .nav-toggle{display:inline-flex;align-items:center;gap:8px;margin-left:auto;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font:600 16px var(--fb);cursor:pointer}
  .hdr-call{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:6px;background:var(--deep);color:#fff}
@@ -435,3 +435,135 @@ a.page-numbers:hover{border-color:var(--steel);color:var(--steel)}
 .post-back{margin-top:1.4em;font-weight:600}
 .aligncenter{display:block;margin-inline:auto}.alignleft{float:left;margin:0 1.2em 1em 0}.alignright{float:right;margin:0 0 1em 1.2em}
 .screen-reader-text{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px)}
+
+/* ---------- free tools ---------- */
+.tool [hidden]{display:none!important}
+.tool-band{padding-top:clamp(32px,4vw,48px)}
+.tool-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:760px){.tool-cards{grid-template-columns:1fr}}
+.steps-list{padding-left:1.3em}.steps-list li{margin-bottom:.6em}
+.formula{font:600 1.05rem/1.5 var(--fh);color:var(--ink);background:var(--tint);border-left:4px solid var(--steel);padding:12px 16px;border-radius:0 8px 8px 0}
+.opt{font:500 13px var(--fb);color:var(--muted);margin-left:4px}
+.tool{position:relative}
+.tool .tf{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.tool .tf>label{font-weight:600;font-size:15px;color:var(--ink)}
+.tf-in{display:flex;align-items:stretch;border:1.5px solid #BFCBDA;border-radius:6px;background:#fff;overflow:hidden}
+.tf-in:focus-within{border-color:var(--steel);box-shadow:0 0 0 3px rgba(109,167,236,.35)}
+.tf-in input{flex:1;width:100%;border:0;outline:0;font:16px/1.4 var(--fb);color:var(--ink);background:transparent;padding:10px 12px;min-height:46px}
+.tf-unit{display:flex;align-items:center;padding:0 12px;background:var(--tint);border-left:1px solid var(--line);color:var(--muted);font-size:14px;font-weight:600;white-space:nowrap}
+.tool select,.tool .tf>input{font:16px/1.4 var(--fb);color:var(--ink);background:#fff;border:1.5px solid #BFCBDA;border-radius:6px;padding:10px 12px;min-height:46px;width:100%}
+.tool select:focus,.tool .tf>input:focus{outline:none;border-color:var(--steel);box-shadow:0 0 0 3px rgba(109,167,236,.35)}
+.tf-hint{margin:0;font-size:14px;color:var(--muted);line-height:1.45}
+.tf-hint-wide{margin:-4px 0 4px}
+.tf-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tf-check{display:flex;gap:10px;align-items:flex-start;font-size:15.5px;cursor:pointer;margin-bottom:12px}
+.tf-check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--steel);flex:none}
+.out-note{font-size:14px;color:var(--muted);margin:12px 0 0}
+
+/* fuel levy calculator */
+.tool-levy{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+.tool-form{padding:clamp(20px,3vw,32px)}
+.tool-set{border:0;margin:0 0 18px;padding:0}
+.tool-set:last-child{margin-bottom:0}
+.tool-set legend{font:700 1.15rem/1.2 var(--fh);color:var(--ink);padding:0;margin-bottom:12px}
+.tool-out{background:var(--deep);color:#E2EAF4;padding:clamp(22px,3vw,34px);display:flex;flex-direction:column}
+.out-label{font:600 1.05rem var(--fh);color:#BFD0E4;margin:0}
+.out-big{font:700 clamp(3.2rem,7vw,4.8rem)/1 var(--fh);color:#fff;margin:6px 0 14px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.out-big.neg{color:#F6C26B}
+.out-line{font-size:16.5px;color:#E2EAF4;margin:0}
+.out-list{margin:20px 0 0;display:grid;gap:12px}
+.out-list>div{border-top:1px solid rgba(255,255,255,.15);padding-top:10px}
+.out-list dt{font-size:13.5px;font-weight:600;color:#BFD0E4}
+.out-list dd{margin:3px 0 0;font-size:15.5px;color:#fff;font-variant-numeric:tabular-nums}
+.tool-out .out-note{color:#BFD0E4;margin-top:auto;padding-top:18px}
+.out-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.tool-out .btn-line{border-color:rgba(255,255,255,.55);color:#fff}.tool-out .btn-line:hover{background:#fff;color:var(--deep)}
+@media (max-width:860px){.tool-levy{grid-template-columns:1fr}}
+
+/* truck load planner */
+.lp-grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;align-items:start}
+.lp-side{display:grid;gap:18px}
+.lp-panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
+.lp-panel h2{font-size:1.2rem;margin:0 0 14px}
+.lp-panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.lp-link{background:none;border:0;padding:4px;color:var(--slate);font:600 14px var(--fb);text-decoration:underline;cursor:pointer}
+.lp-deck{border:0;margin:0 0 4px;padding:0}
+.lp-deck legend{font-size:14px;font-weight:600;color:var(--muted);padding:0;margin-bottom:8px}
+.lp-err{margin:10px 0 0;color:#A12A22;font-size:14.5px}.lp-err:empty{display:none}
+.lp-empty{margin:0;color:var(--muted);font-size:15px}
+.lp-items{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:620px;overflow:auto;overscroll-behavior:contain}
+.lp-item-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.lp-item-row.is-sel{border-color:var(--steel);box-shadow:0 0 0 2px rgba(109,167,236,.45)}
+.lp-num{width:42px;height:42px;border:2px solid;border-radius:6px;font:700 17px var(--fh);color:var(--ink);cursor:pointer;padding:0}
+.lp-row-fields{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.lp-row-fields input{font:15px/1.3 var(--fb);color:var(--ink);padding:6px 8px;min-height:36px;border:1px solid #BFCBDA;border-radius:5px;background:#fff}
+.lp-row-fields input:focus{outline:none;border-color:var(--steel);box-shadow:0 0 0 2px rgba(109,167,236,.4)}
+.lp-in-ref{width:100%}
+.lp-row-dims,.lp-row-kg{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;color:var(--muted)}
+.lp-row-dims input{width:68px}.lp-row-kg input{width:72px}
+.lp-flag{font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px}
+.lp-flag.off{background:#FFF1D6;color:#7A5200}.lp-flag.bad{background:#FCEBEA;color:#9B2620}
+.lp-row-btns{display:flex;flex-direction:column;gap:6px}
+.lp-row-btns button{width:36px;height:36px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--slate);font:600 15px var(--fb);cursor:pointer;padding:0}
+.lp-row-btns button:hover{border-color:var(--steel);color:var(--steel)}
+.lp-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.lp-toggle{display:inline-flex;gap:8px;align-items:center;margin-left:auto;font-size:15px;font-weight:600;cursor:pointer;min-height:42px}
+.lp-toggle input{width:19px;height:19px;accent-color:var(--steel)}
+.lp-status{display:block;margin:0 0 10px;padding:10px 14px;border-radius:8px;background:var(--tint);color:var(--ink);font-weight:600}
+.lp-status.ok{background:#E2F3E8;color:#1D5A39}.lp-status.warn{background:#FFF1D6;color:#714B00}.lp-status.bad{background:#FCEBEA;color:#8F241D}
+.lp-stats dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.lp-stats dl>div{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fff}
+.lp-stats dt{font-size:13px;font-weight:600;color:var(--muted)}
+.lp-stats dd{margin:2px 0 0;font:700 1.1rem/1.25 var(--fh);color:var(--ink);font-variant-numeric:tabular-nums}
+.lp-stats .over dd{color:#A12A22}
+.lp-stats .small{margin:-4px 0 10px}
+.lp-stage{background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:10px;overflow:hidden}
+.lp-stage svg{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lp-floor{fill:#fff;stroke:#9FB0C4;stroke-width:1.5}
+.lp-gl{stroke:#E6ECF3;stroke-width:1}.lp-gl.major{stroke:#C9D4E1}
+.lp-head{fill:var(--deep)}
+.lp-tick{font:600 10.5px var(--fb);fill:#66768C}
+.lp-deck-label{font:700 13.5px var(--fh);fill:var(--ink)}
+.lp-deck-sub{font:500 12.5px var(--fb);fill:var(--muted)}
+.lp-item{cursor:grab;touch-action:none;outline:none}
+.lp-item.is-drag{cursor:grabbing}
+.lp-item.is-drag .lp-box{filter:drop-shadow(0 4px 6px rgba(23,36,58,.25))}
+.lp-box{stroke-width:1.5}
+.lp-item:hover .lp-box{stroke-width:2.5}
+.lp-item.is-sel .lp-box,.lp-item:focus-visible .lp-box{stroke:var(--deep);stroke-width:3}
+.lp-n{font-family:var(--fh);font-weight:700;fill:var(--ink);pointer-events:none}
+.lp-ref{font:500 11px var(--fb);fill:#33435A;pointer-events:none}
+.lp-ord{fill:var(--deep)}.lp-ord-t{font:700 11px var(--fb);fill:#fff;pointer-events:none}
+.lp-selected{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:12px;padding:12px 14px;border:1.5px solid var(--steel);border-radius:10px;background:#fff}
+.lp-selected p{margin:0}.lp-selected span{display:block;font-size:14.5px;color:var(--muted)}
+.lp-sel-btns{display:flex;flex-wrap:wrap;gap:8px}
+.lp-tray{margin-top:14px;padding:14px 16px;border:1.5px dashed #B6C3D3;border-radius:10px;background:#fff}
+.lp-tray h3{font-size:1.05rem;margin:0 0 2px}.lp-tray .small{margin:0}
+.lp-tray ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.lp-tray button{display:inline-flex;align-items:center;gap:8px;max-width:260px;min-height:42px;padding:4px 12px 4px 4px;border:1.5px solid;border-radius:8px;background:#fff;color:var(--ink);font:500 14.5px var(--fb);cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lp-tray b{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;border-radius:5px;font:700 15px var(--fh)}
+.lp-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.lp-msg{min-height:1.5em;margin:10px 0 0;font-size:15px;font-weight:500;color:var(--slate)}
+.lp-print-list{display:none}
+@media (max-width:980px){
+ .lp-grid{grid-template-columns:1fr;gap:18px}
+ .lp-side{display:contents}
+ .lp-panel:nth-child(1){order:1}.lp-main{order:2}.lp-panel:nth-child(2){order:3}.lp-panel:nth-child(3){order:4}
+}
+@media (max-width:640px){
+ .lp-stats dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lp-toggle{margin-left:0}
+ .lp-actions .btn{flex:1 1 100%}
+}
+@media print{
+ body.lp-printing .topbar,body.lp-printing .site-header,body.lp-printing .site-footer,body.lp-printing .mobile-cta,
+ body.lp-printing main>section:not(.tool-band),body.lp-printing .lp-side,body.lp-printing .lp-toolbar,body.lp-printing .lp-actions,
+ body.lp-printing .lp-selected,body.lp-printing .lp-msg,body.lp-printing .lp-tray{display:none!important}
+ body.lp-printing .tool-band{padding:0}
+ body.lp-printing .lp-grid{display:block}
+ body.lp-printing .lp-stage{border:0;background:none;padding:0}
+ body.lp-printing .lp-print-list{display:block;margin-top:16px}
+ .lp-print-list h2{font-size:18px}
+ .lp-print-list table{width:100%;border-collapse:collapse;font-size:12px}
+ .lp-print-list th,.lp-print-list td{border-bottom:1px solid #bbb;padding:4px 6px;text-align:left}
+}

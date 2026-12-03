@@ -1,0 +1,49 @@
+<div class="tool tool-lp" id="load-planner" data-tool="load-planner">
+<div class="lp-grid">
+<div class="lp-side">
+<section class="lp-panel" aria-labelledby="lp-truck-h"><h2 id="lp-truck-h">1. Choose the truck</h2>
+<div class="tf"><label for="lp-truck">Truck or trailer</label><select id="lp-truck"></select></div>
+<div class="lp-dims" id="lp-dims"></div>
+<div class="tf"><label for="lp-payload">Payload limit <span class="opt">optional</span></label><div class="tf-in"><input id="lp-payload" type="number" inputmode="numeric" min="0" step="100" placeholder="From your truck's specs"><span class="tf-unit">kg</span></div></div>
+</section>
+<section class="lp-panel" aria-labelledby="lp-add-h"><h2 id="lp-add-h">2. Add pallets or items</h2>
+<form class="lp-add" id="lp-add" novalidate>
+<div class="tf"><label for="lp-type">Type</label><select id="lp-type">
+<option value="aus">Australian pallet (1165 x 1165 mm)</option>
+<option value="euro">Euro pallet (1200 x 800 mm)</option>
+<option value="custom">Custom size</option></select></div>
+<div class="tf-pair"><div class="tf"><label for="lp-l">Length</label><div class="tf-in"><input id="lp-l" type="number" inputmode="numeric" min="50" step="1" value="1165"><span class="tf-unit">mm</span></div></div>
+<div class="tf"><label for="lp-w">Width</label><div class="tf-in"><input id="lp-w" type="number" inputmode="numeric" min="50" step="1" value="1165"><span class="tf-unit">mm</span></div></div></div>
+<div class="tf-pair"><div class="tf"><label for="lp-kg">Weight each</label><div class="tf-in"><input id="lp-kg" type="number" inputmode="numeric" min="0" step="1" placeholder="0"><span class="tf-unit">kg</span></div></div>
+<div class="tf"><label for="lp-qty">How many</label><input id="lp-qty" type="number" inputmode="numeric" min="1" max="100" step="1" value="1"></div></div>
+<div class="tf"><label for="lp-ref">Reference <span class="opt">optional</span></label><input id="lp-ref" type="text" maxlength="40" placeholder="e.g. order number or customer"></div>
+<button class="btn btn-primary btn-block" type="submit">Add to the list</button>
+<p class="lp-err" id="lp-add-err" role="alert"></p>
+</form>
+</section>
+<section class="lp-panel" aria-labelledby="lp-items-h"><div class="lp-panel-head"><h2 id="lp-items-h">3. Your items</h2><button class="lp-link" type="button" id="lp-clear-items">Remove all</button></div>
+<p class="lp-empty" id="lp-items-empty">No items yet. Add your pallets or freight above.</p>
+<ol class="lp-items" id="lp-items"></ol>
+</section>
+</div>
+<div class="lp-main">
+<div class="lp-toolbar">
+<button class="btn btn-primary btn-sm" type="button" id="lp-auto">Auto-arrange</button>
+<button class="btn btn-line btn-sm" type="button" id="lp-unload">Take all off</button>
+<label class="lp-toggle"><input type="checkbox" id="lp-order"> Show loading order</label>
+</div>
+<div class="lp-stats" id="lp-stats"></div>
+<div class="lp-stage" id="lp-stage"><svg id="lp-svg" role="application" aria-label="Load plan. Select an item, then use the arrow keys to move it and R to rotate it."></svg></div>
+<div class="lp-selected" id="lp-selected" hidden></div>
+<div class="lp-tray" id="lp-tray" hidden><h3>Not on the truck</h3><p class="small">Tap an item to place it in the first free space, or use Auto-arrange.</p><ul id="lp-tray-list"></ul></div>
+<div class="lp-actions">
+<button class="btn btn-line btn-sm" type="button" id="lp-share">Copy share link</button>
+<button class="btn btn-line btn-sm" type="button" id="lp-print">Print or save PDF</button>
+<a class="btn btn-primary btn-sm" id="lp-quote" href="{{vf:contact}}">Get a quote for this load</a>
+</div>
+<p class="lp-msg" id="lp-msg" role="status" aria-live="polite"></p>
+<p class="out-note">A planning guide only. It works on floor space and total weight. It does not check stacking, axle weights or load restraint. Always follow the NHVR <a href="https://www.nhvr.gov.au/load-restraint-guide" target="_blank" rel="noopener">Load Restraint Guide</a> and your truck's limits.</p>
+</div>
+</div>
+<div class="lp-print-list" id="lp-print-list"></div>
+</div>

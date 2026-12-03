@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'VF_VERSION', '1.2.6' );
+define( 'VF_VERSION', '1.2.7' );
 // Last release that changed page content. Code-only releases don't ask you to update pages.
 define( 'VF_CONTENT_VERSION', '1.2.1' );
 define( 'VF_PHONE', '0470 388 214' );
@@ -469,6 +469,75 @@ function vf_migrate_bdouble_diagram() {
 }
 add_action( 'init', 'vf_migrate_bdouble_diagram', 120 );
 
+/**
+ * Adds pages introduced after the site was first set up (1.2.7: the free tools).
+ * Runs once and only creates pages that don't exist, so nothing you've edited is touched.
+ */
+function vf_add_new_pages() {
+	$new = array( 'tools', 'truck-load-planner', 'fuel-levy-calculator' );
+	if ( get_option( 'vf_pages_added_127' ) || ! get_option( 'vf_setup_version' ) ) {
+		return;
+	}
+	update_option( 'vf_pages_added_127', 'running', false );
+	$admins = get_users(
+		array(
+			'role'   => 'administrator',
+			'number' => 1,
+			'fields' => 'ID',
+		)
+	);
+	$author = $admins ? (int) $admins[0] : 0;
+	$todo   = array();
+	foreach ( vf_pages_manifest() as $pg ) {
+		if ( ! in_array( $pg['slug'], $new, true ) || get_page_by_path( $pg['slug'], OBJECT, 'page' ) ) {
+			continue;
+		}
+		$id = wp_insert_post(
+			wp_slash(
+				array(
+					'post_type'      => 'page',
+					'post_status'    => 'publish',
+					'post_author'    => $author,
+					'post_title'     => $pg['title'],
+					'post_name'      => $pg['slug'],
+					'post_content'   => '',
+					'menu_order'     => (int) $pg['order'],
+					'comment_status' => 'closed',
+					'ping_status'    => 'closed',
+				)
+			),
+			true
+		);
+		if ( ! is_wp_error( $id ) && $id ) {
+			$todo[ (int) $id ] = $pg;
+		}
+	}
+	// Fill content once every new page exists, so links between them resolve.
+	kses_remove_filters();
+	foreach ( $todo as $id => $pg ) {
+		$content = vf_read_file( get_template_directory() . '/inc/content/' . basename( $pg['file'] ) );
+		wp_update_post(
+			wp_slash(
+				array(
+					'ID'           => $id,
+					'post_content' => vf_resolve_tokens( $content ),
+				)
+			)
+		);
+		update_post_meta( $id, '_vf_managed', 1 );
+		update_post_meta( $id, '_vf_seo_title', $pg['seo_title'] );
+		update_post_meta( $id, '_vf_desc', $pg['desc'] );
+		update_post_meta( $id, '_vf_schema', wp_slash( $pg['schema'] ) );
+		update_post_meta( $id, '_yoast_wpseo_title', $pg['seo_title'] );
+		update_post_meta( $id, '_yoast_wpseo_metadesc', $pg['desc'] );
+		update_post_meta( $id, 'rank_math_title', $pg['seo_title'] );
+		update_post_meta( $id, 'rank_math_description', $pg['desc'] );
+	}
+	kses_init_filters();
+	update_option( 'vf_pages_added_127', VF_VERSION . ': ' . ( $todo ? implode( ', ', wp_list_pluck( $todo, 'slug' ) ) : 'none needed' ), false );
+}
+add_action( 'init', 'vf_add_new_pages', 115 );
+
 function vf_admin_menu() {
 	add_theme_page( __( 'Vertex Freight setup', 'vertex-freight' ), __( 'Vertex Freight setup', 'vertex-freight' ), 'edit_theme_options', 'vf-setup', 'vf_setup_page' );
 }
@@ -802,6 +871,21 @@ function vf_quote_form_shortcode() {
 	);
 }
 add_shortcode( 'vertex_quote_form', 'vf_quote_form_shortcode' );
+
+/**
+ * [vf_tool id="load-planner"] prints one of the free tools and loads its script.
+ */
+function vf_tool_shortcode( $atts ) {
+	$atts = shortcode_atts( array( 'id' => '' ), $atts, 'vf_tool' );
+	$id   = sanitize_key( $atts['id'] );
+	$file = get_template_directory() . '/inc/tools/' . $id . '.html';
+	if ( '' === $id || ! is_readable( $file ) ) {
+		return '';
+	}
+	wp_enqueue_script( 'vf-tool-' . $id, get_template_directory_uri() . '/assets/tools/' . $id . '.js', array(), VF_VERSION, true );
+	return vf_resolve_tokens( vf_read_file( $file ) );
+}
+add_shortcode( 'vf_tool', 'vf_tool_shortcode' );
 
 function vf_post_field( $key, $max = 500 ) {
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- public form, protected by honeypot and timing check.
