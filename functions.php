@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'VF_VERSION', '1.2.4' );
+define( 'VF_VERSION', '1.2.5' );
 // Last release that changed page content. Code-only releases don't ask you to update pages.
 define( 'VF_CONTENT_VERSION', '1.2.1' );
 define( 'VF_PHONE', '0470 388 214' );
@@ -154,8 +154,8 @@ function vf_reading_minutes( $post_id ) {
 /**
  * Sidebar for news pages: contact card, latest articles and services.
  */
-function vf_news_aside( $exclude_id = 0 ) {
-	$recent = get_posts(
+function vf_news_aside( $exclude_id = 0, $show_recent = true ) {
+	$recent = ! $show_recent ? array() : get_posts(
 		array(
 			'numberposts'         => 4,
 			'post__not_in'        => $exclude_id ? array( $exclude_id ) : array(),
@@ -630,8 +630,16 @@ function vf_canonical_url() {
 	if ( is_singular() ) {
 		return get_permalink( vf_current_id() );
 	}
-	if ( ( is_home() && ! is_front_page() ) || is_category() || is_tag() ) {
-		return get_pagenum_link( $paged );
+	$base = '';
+	if ( is_home() && ! is_front_page() ) {
+		$base = get_permalink( (int) get_option( 'page_for_posts' ) );
+	} elseif ( is_category() || is_tag() ) {
+		$link = get_term_link( get_queried_object() );
+		$base = is_wp_error( $link ) ? '' : $link;
+	}
+	if ( $base ) {
+		// Built from the permalink, so tracking parameters never end up in the canonical URL.
+		return $paged > 1 ? trailingslashit( $base ) . user_trailingslashit( 'page/' . $paged, 'paged' ) : $base;
 	}
 	return home_url( '/' );
 }
