@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'VF_VERSION', '1.2.2' );
+define( 'VF_VERSION', '1.2.3' );
 define( 'VF_PHONE', '0470 388 214' );
 define( 'VF_TEL', '+61470388214' );
 define( 'VF_EMAIL', 'info@vertexfreight.com.au' );
@@ -606,7 +606,16 @@ function vf_handle_quote() {
 		}
 	}
 	$subject = sprintf( 'Quote request: %s (%s)', $fields['Service'] ? $fields['Service'] : 'Transport', $name );
-	$sent    = wp_mail( vf_quote_recipient(), $subject, $body, array( 'Reply-To: ' . $email ) );
+	// Send from a clear website address instead of WordPress's default wordpress@ sender,
+	// and let Reply go straight to the customer.
+	$host       = preg_replace( '/^www\./', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+	$from       = apply_filters( 'vf_quote_from', 'noreply@' . $host );
+	$reply_name = trim( preg_replace( '/[^\p{L}\p{N} .\'-]/u', '', $name ) );
+	$headers    = array(
+		'From: Vertex Freight Website <' . $from . '>',
+		'Reply-To: ' . ( '' !== $reply_name ? $reply_name . ' <' . $email . '>' : $email ),
+	);
+	$sent       = wp_mail( vf_quote_recipient(), $subject, $body, $headers );
 
 	wp_safe_redirect( add_query_arg( 'quote', $sent ? 'sent' : 'error', $back ) . '#quote' );
 	exit;
