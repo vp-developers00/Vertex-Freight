@@ -81,7 +81,8 @@ def footer_html(year):
             f'<div><h2>Company</h2><ul>{comp}</ul></div>'
             f'<div><h2>Contact</h2><ul class="ft-contact">'
             f'<li>{icon("phone")}<a href="tel:{T}">{P}</a></li><li>{icon("mail")}<a href="mailto:{E}">{E}</a></li>'
-            f'<li>{icon("pin")}<span>Newcastle, NSW</span></li><li>{icon("clock")}<span>Open 24 hours, 7 days</span></li></ul>'
+            f'<li>{icon("pin")}<span>Newcastle, NSW</span></li><li>{icon("clock")}<span>Open 24 hours, 7 days</span></li>'
+            f'<li>{icon("linkedin")}<a href="{SITE["linkedin"]}" rel="noopener" target="_blank">Follow us on LinkedIn</a></li></ul>'
             f'<a class="btn btn-primary" href="[[contact]]">Get a quote</a></div></div>'
             f'<div class="wrap ft-base"><p>&copy; {year} {SITE["legal"]}. ABN {SITE["abn"]}.</p><p>{SITE["tagline"]}</p></div></footer>'
             f'<div class="mobile-cta"><a class="btn btn-line" href="tel:{T}">{icon("phone")}Call now</a><a class="btn btn-primary" href="[[contact]]">Get a quote</a></div>')
@@ -162,6 +163,7 @@ def site_nodes(base, logo, image):
                                         'dayOfWeek': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
                                         'opens': '00:00', 'closes': '23:59'}],
          'identifier': {'@type': 'PropertyValue', 'propertyID': 'ABN', 'value': SITE['abn'].replace(' ', '')},
+         'sameAs': [SITE['linkedin']],
          'knowsAbout': ['Contract logistics', 'Contract transport', 'Local freight delivery', 'Tailgate delivery', 'Linehaul transport', 'Interstate transport', 'Point-to-point transport', 'B-double transport',
                         'Mining equipment transport', 'Machinery transport', 'Generator transport',
                         'Full truckload freight', 'General freight']},
