@@ -450,7 +450,7 @@ a.page-numbers:hover{border-color:var(--steel);color:var(--steel)}
 .post-body .key-points h2{font-size:1.2rem;margin:0 0 .55em}
 .post-body .key-points ul{margin-bottom:.8em}
 .post-body .source-note{font-size:14.5px;color:var(--muted)}
-.post-feature{margin:0 0 1.8em}.post-feature img{display:block;width:100%;border-radius:12px}
+.post-feature{margin:0 0 1.8em}.post-feature img{display:block;width:100%;border-radius:12px}.post-feature figcaption{margin-top:.5em;font-size:13px;color:var(--muted)}
 .tag-list{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0!important;margin:2.2em 0 0!important}
 .tag-list li{margin:0}.tag-list li::marker{content:none}
 .tag-list a{display:inline-block;padding:6px 13px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--slate);text-decoration:none}

@@ -4,7 +4,7 @@ Theme URI: https://vertexfreight.com.au
 Author: Vertex Freight Pty Ltd
 Author URI: https://vertexfreight.com.au
 Description: Custom theme for Vertex Freight. When activated it creates every website page (home, about, careers, services incl. contract logistics and local delivery, fleet, safety, areas we serve, FAQs, contact), sets the home page and permalinks, adds the quote form and outputs SEO titles, meta descriptions and structured data. Re-run setup any time from Appearance > Vertex Freight setup.
-Version: 1.3.3
+Version: 1.3.4
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
@@ -464,7 +464,7 @@ a.page-numbers:hover{border-color:var(--steel);color:var(--steel)}
 .post-body .key-points h2{font-size:1.2rem;margin:0 0 .55em}
 .post-body .key-points ul{margin-bottom:.8em}
 .post-body .source-note{font-size:14.5px;color:var(--muted)}
-.post-feature{margin:0 0 1.8em}.post-feature img{display:block;width:100%;border-radius:12px}
+.post-feature{margin:0 0 1.8em}.post-feature img{display:block;width:100%;border-radius:12px}.post-feature figcaption{margin-top:.5em;font-size:13px;color:var(--muted)}
 .tag-list{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0!important;margin:2.2em 0 0!important}
 .tag-list li{margin:0}.tag-list li::marker{content:none}
 .tag-list a{display:inline-block;padding:6px 13px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--slate);text-decoration:none}

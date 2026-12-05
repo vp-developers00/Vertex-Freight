@@ -38,7 +38,8 @@ while ( have_posts() ) :
 <section class="band post-band"><div class="wrap cols">
 	<article <?php post_class( 'prose post-body' ); ?>>
 		<?php if ( $vf_thumb ) : ?>
-		<figure class="post-feature"><?php the_post_thumbnail( 'large', array( 'loading' => 'eager', 'fetchpriority' => 'high' ) ); ?></figure>
+		<figure class="post-feature"><?php the_post_thumbnail( 'large', array( 'loading' => 'eager', 'fetchpriority' => 'high' ) ); ?>
+		<?php $vf_cap = wp_get_attachment_caption( get_post_thumbnail_id() ); if ( $vf_cap ) : ?><figcaption><?php echo esc_html( $vf_cap ); ?></figcaption><?php endif; ?></figure>
 		<?php endif; ?>
 		<?php the_content(); ?>
 		<?php
