@@ -23,7 +23,7 @@ INSTALL (about 5 minutes)
    connect it to your Google Workspace account.
 7. Submit https://vertexfreight.com.au/wp-sitemap.xml in Google Search
    Console, and create a Google Business Profile (service-area business,
-   Newcastle NSW, phone 0470 388 214, open 24 hours).
+   Newcastle NSW, phone 0448 305 167, open 24 hours).
 
 IF YOU ALREADY HAD PAGES CALLED "Home", "About", "Contact" ETC.
 Those are left untouched. Go to Appearance > Vertex Freight setup, tick
