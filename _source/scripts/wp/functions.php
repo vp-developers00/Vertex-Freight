@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'VF_VERSION', '1.3.4' );
+define( 'VF_VERSION', '1.3.5' );
 // Last release that changed page content. Code-only releases don't ask you to update pages.
 define( 'VF_CONTENT_VERSION', '1.2.1' );
 define( 'VF_PHONE', '0470 388 214' );

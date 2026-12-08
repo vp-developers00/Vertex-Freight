@@ -39,7 +39,7 @@ while ( have_posts() ) :
 	<article <?php post_class( 'prose post-body' ); ?>>
 		<?php if ( $vf_thumb ) : ?>
 		<figure class="post-feature"><?php the_post_thumbnail( 'large', array( 'loading' => 'eager', 'fetchpriority' => 'high' ) ); ?>
-		<?php $vf_cap = wp_get_attachment_caption( get_post_thumbnail_id() ); if ( $vf_cap ) : ?><figcaption><?php echo esc_html( $vf_cap ); ?></figcaption><?php endif; ?></figure>
+		<?php $vf_cap = wp_get_attachment_caption( get_post_thumbnail_id() ); if ( $vf_cap ) : ?><figcaption><?php echo wp_kses( $vf_cap, array( 'a' => array( 'href' => true, 'rel' => true ) ) ); ?></figcaption><?php endif; ?></figure>
 		<?php endif; ?>
 		<?php the_content(); ?>
 		<?php
