@@ -24,10 +24,10 @@
   "front": false,
   "title": "Careers",
   "seo_title": "Truck Driver Jobs Newcastle | Careers | Vertex Freight",
-  "desc": "Experienced truck driver in Newcastle or the Hunter? Register your interest in linehaul and interstate work with Vertex Freight.",
+  "desc": "Experienced truck driver in Newcastle or the Hunter? Apply online to drive prime movers or rigid trucks on local, linehaul and interstate work with Vertex Freight.",
   "file": "careers.html",
   "order": 2,
-  "schema": "[{\"@type\": \"WebPage\", \"@id\": \"{{HOME}}/careers/#webpage\", \"url\": \"{{HOME}}/careers/\", \"name\": \"Truck Driver Jobs Newcastle | Careers | Vertex Freight\", \"description\": \"Experienced truck driver in Newcastle or the Hunter? Register your interest in linehaul and interstate work with Vertex Freight.\", \"inLanguage\": \"en-AU\", \"isPartOf\": {\"@id\": \"{{HOME}}/#website\"}, \"about\": {\"@id\": \"{{HOME}}/#business\"}, \"breadcrumb\": {\"@id\": \"{{HOME}}/careers/#breadcrumb\"}}, {\"@type\": \"BreadcrumbList\", \"@id\": \"{{HOME}}/careers/#breadcrumb\", \"itemListElement\": [{\"@type\": \"ListItem\", \"position\": 1, \"name\": \"Home\", \"item\": \"{{HOME}}/\"}, {\"@type\": \"ListItem\", \"position\": 2, \"name\": \"About us\", \"item\": \"{{HOME}}/about/\"}, {\"@type\": \"ListItem\", \"position\": 3, \"name\": \"Careers\", \"item\": \"{{HOME}}/careers/\"}]}]"
+  "schema": "[{\"@type\": \"WebPage\", \"@id\": \"{{HOME}}/careers/#webpage\", \"url\": \"{{HOME}}/careers/\", \"name\": \"Truck Driver Jobs Newcastle | Careers | Vertex Freight\", \"description\": \"Experienced truck driver in Newcastle or the Hunter? Apply online to drive prime movers or rigid trucks on local, linehaul and interstate work with Vertex Freight.\", \"inLanguage\": \"en-AU\", \"isPartOf\": {\"@id\": \"{{HOME}}/#website\"}, \"about\": {\"@id\": \"{{HOME}}/#business\"}, \"breadcrumb\": {\"@id\": \"{{HOME}}/careers/#breadcrumb\"}}, {\"@type\": \"BreadcrumbList\", \"@id\": \"{{HOME}}/careers/#breadcrumb\", \"itemListElement\": [{\"@type\": \"ListItem\", \"position\": 1, \"name\": \"Home\", \"item\": \"{{HOME}}/\"}, {\"@type\": \"ListItem\", \"position\": 2, \"name\": \"About us\", \"item\": \"{{HOME}}/about/\"}, {\"@type\": \"ListItem\", \"position\": 3, \"name\": \"Careers\", \"item\": \"{{HOME}}/careers/\"}]}]"
  },
  {
   "slug": "services",

@@ -259,13 +259,13 @@ cta_band('Let\'s move your freight', f'Call {P}, email {E} or send a quote reque
 # ---- CAREERS
 page(slug='careers', label='Careers', file='careers', parent='about',
      seo_title='Truck Driver Jobs Newcastle | Careers | Vertex Freight',
-     desc='Experienced truck driver in Newcastle or the Hunter? Register your interest in linehaul and interstate work with Vertex Freight.',
+     desc='Experienced truck driver in Newcastle or the Hunter? Apply online to drive prime movers or rigid trucks on local, linehaul and interstate work with Vertex Freight.',
      body=[
-page_hero('Careers at Vertex Freight', 'We\'re building a team of professional drivers who take pride in safe, reliable work. If that sounds like you, we\'d like to hear from you.',
+page_hero('Careers at Vertex Freight', 'We\'re building a team of professional drivers who take pride in safe, reliable work. If that sounds like you, apply online in a few minutes.',
           [('About us', 'about'), ('Careers', 'careers')],
-          buttons=f'<div class="btn-row"><a class="btn btn-primary" href="mailto:{E}?subject=Driver%20application">Email your application</a><a class="btn btn-ghost" href="tel:{T}">{icon("phone")}Call {P}</a></div>'),
+          buttons=f'<div class="btn-row"><a class="btn btn-primary" href="#apply">Apply online</a><a class="btn btn-ghost" href="tel:{T}">{icon("phone")}Call {P}</a></div>'),
 two_col(f'''<h2>Drive with Vertex Freight</h2>
-<p>We run local delivery in Newcastle and Sydney, plus linehaul, interstate and point-to-point work, in rigid tautliners, single semi-trailers and B-doubles. As we grow, we\'re always keen to hear from experienced drivers who share our standards for safety and professionalism.</p>
+<p>We run local delivery in Newcastle and Sydney, plus linehaul, interstate and point-to-point work, in prime movers and rigid trucks. As we grow, we\'re always keen to hear from experienced drivers who share our standards for safety and professionalism.</p>
 <h2>What we look for</h2>
 {checklist(['A current heavy vehicle licence for the truck you would drive', 'Experience in local delivery or linehaul work', 'A good driving history', 'A solid understanding of fatigue rules, work diaries and load restraint', 'A professional, reliable attitude and pride in your work'])}
 <h2>What you can expect from us</h2>
@@ -275,10 +275,17 @@ two_col(f'''<h2>Drive with Vertex Freight</h2>
  ('chat', 'Straight communication', 'You\'ll deal with people who understand the job and back their drivers.'),
  ('route', 'Room to grow', 'A growing Newcastle company with plenty of opportunity ahead.'),
 ])}
-<h2>How to apply</h2>
-<p>Email your resume, licence details and a short summary of your driving experience to <a href="mailto:{E}?subject=Driver%20application">{E}</a> with "Driver application" in the subject line, or call us on <a href="tel:{T}">{P}</a>.</p>
 {related(['about', 'safety-compliance', 'fleet', 'contact'], 'Learn more about us')}'''),
-cta_band('Ready to drive with us?', f'Send your application to {E} or call {P}.'),
+f'''<section class="band band-tint"><div class="wrap cols contact-cols"><div class="form-wrap" id="apply"><h2>Apply to drive with us</h2>
+<p>Fields marked * are required. Tell us about the driving you have done and the work you are after, and attach your resume if you have one ready.</p>{{{{DRIVER_FORM}}}}</div>
+<aside class="side"><div class="side-card"><h2>What happens next</h2>
+<ol class="steps-list">
+<li>We read every application ourselves.</li>
+<li>If your experience suits the work we have, we\'ll call you for a chat.</li>
+<li>We\'ll ask to see your licence and driving record before you start.</li>
+</ol>
+<p>Rather talk first? Call <a href="tel:{T}">{P}</a> or email <a href="mailto:{E}?subject=Driver%20application">{E}</a>.</p></div></aside></div></section>''',
+cta_band('Ready to drive with us?', f'Apply online above, email {E} or call {P}.'),
 ])
 
 # ---- SERVICES HUB
