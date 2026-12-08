@@ -122,6 +122,45 @@ def quote_form(target):
             + '<div class="field-full"><button class="btn btn-primary" type="submit">Send quote request</button></div></form>')
 
 
+
+# ------------------------------------------------------------- driver application form
+# Kept in step with VF_DRIVER_TRUCKS and VF_DRIVER_WORK in wp/functions.php.
+DRIVER_TRUCKS = ['Prime movers', 'Rigid trucks', 'Both prime movers and rigid trucks', 'Still building my experience']
+DRIVER_WORK = ['Full time', 'Part time', 'Casual', 'Open to any']
+
+def driver_form(target):
+    trucks = '<option value="">Choose one</option>' + ''.join(f'<option>{c}</option>' for c in DRIVER_TRUCKS)
+    work = '<option value="">Choose one</option>' + ''.join(f'<option>{c}</option>' for c in DRIVER_WORK)
+    if target == 'static':
+        open_tag = f'<form class="quote-form driver-form" data-mailto="{E}" data-kind="driver" novalidate>'
+        hidden = ''
+        msg = '<p class="form-msg" role="status" aria-live="polite"></p>'
+        resume = ''  # the static preview opens an email app, which can't carry a file
+    else:
+        open_tag = '<form class="quote-form driver-form" method="post" action="%%ACTION%%" enctype="multipart/form-data">'
+        hidden = ('<input type="hidden" name="action" value="vf_driver"><input type="hidden" name="vf_ts" value="%%TS%%"><input type="hidden" name="vf_js" value="">'
+                  '<input type="hidden" name="MAX_FILE_SIZE" value="5242880">')
+        msg = '%%MSG%%'
+        resume = ('<div class="field field-full"><label for="d-resume">Resume (optional)</label>'
+                  '<input id="d-resume" name="resume" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-describedby="d-resume-hint">'
+                  '<p class="field-hint" id="d-resume-hint">PDF or Word (.docx) file, up to 5 MB.</p></div>')
+    f = lambda id_, label, inp, full=False: f'<div class="field{" field-full" if full else ""}"><label for="{id_}">{label}</label>{inp}</div>'
+    return (open_tag + hidden + msg
+            + f('d-name', 'Your name *', '<input id="d-name" name="name" type="text" autocomplete="name" required maxlength="120">')
+            + f('d-suburb', 'Suburb you live in *', '<input id="d-suburb" name="suburb" type="text" autocomplete="address-level2" required maxlength="120" placeholder="e.g. Maitland">')
+            + f('d-phone', 'Phone *', '<input id="d-phone" name="phone" type="tel" autocomplete="tel" required maxlength="40">')
+            + f('d-email', 'Email *', '<input id="d-email" name="email" type="email" autocomplete="email" required maxlength="160">')
+            + f('d-trucks', 'Trucks you have driven', f'<select id="d-trucks" name="trucks">{trucks}</select>')
+            + f('d-work', 'Work you are after', f'<select id="d-work" name="work">{work}</select>')
+            + f('d-start', 'When could you start?', '<input id="d-start" name="start" type="text" maxlength="120" placeholder="e.g. Straight away, or in 2 weeks">')
+            + f('d-shifts', 'Days and shifts you can work', '<input id="d-shifts" name="shifts" type="text" maxlength="160" placeholder="e.g. Any, nights, weekdays only">')
+            + f('d-experience', 'Your driving experience *', '<textarea id="d-experience" name="experience" required maxlength="3000" placeholder="How long you have been driving trucks, the work you have done (local, linehaul, interstate) and the areas and routes you know"></textarea>', True)
+            + resume
+            + '<div class="field field-full field-check"><input id="d-consent" name="consent" type="checkbox" value="yes" required>'
+              '<label for="d-consent">I agree to Vertex Freight using these details to assess my application, as set out in our <a href="[[privacy-policy]]">privacy policy</a>. *</label></div>'
+            + '<div class="hp" aria-hidden="true"><label for="d-website">Leave this empty</label><input id="d-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>'
+            + '<div class="field-full"><button class="btn btn-primary" type="submit">Send application</button></div></form>')
+
 # ------------------------------------------------------------- schema
 def page_nodes(p, base):
     url = clean_url(p['slug'], base)
@@ -216,7 +255,7 @@ def build_static():
             f'<script type="application/ld+json">{json.dumps(graph, ensure_ascii=False)}</script>',
             '</head><body>',
         ]
-        main = body_html(p).replace('{{QUOTE_FORM}}', quote_form('static'))
+        main = body_html(p).replace('{{QUOTE_FORM}}', quote_form('static')).replace('{{DRIVER_FORM}}', driver_form('static'))
         tool_ids = TOOL_RE.findall(main)
         main = TOOL_RE.sub(lambda mt: TOOLS[mt.group(1)](), main)
         scripts = ''.join(f'<script src="assets/tools/{t}.js" defer></script>' for t in tool_ids)
@@ -265,12 +304,14 @@ def build_wp():
     # quote form template for the shortcode
     form = res_php(quote_form('wp'))
     open(f'{THEME}/inc/quote-form.html', 'w').write(form)
+    # driver application form template for its shortcode (links resolved by vf_resolve_tokens)
+    open(f'{THEME}/inc/driver-form.html', 'w').write(res_wpcontent(driver_form('wp')))
     # page content + manifest
     manifest = []
     for i, p in enumerate(PAGES):
         blocks = []
         for sec in p['body']:
-            sec = sec.replace('{{QUOTE_FORM}}', '[vertex_quote_form]')
+            sec = sec.replace('{{QUOTE_FORM}}', '[vertex_quote_form]').replace('{{DRIVER_FORM}}', '[vertex_driver_form]')
             sec = TOOL_RE.sub(lambda mt: '[vf_tool id="%s"]' % mt.group(1), sec)
             blocks.append('<!-- wp:html -->\n' + res_wpcontent(sec) + '\n<!-- /wp:html -->')
         fname = (p['slug'] or 'home') + '.html'

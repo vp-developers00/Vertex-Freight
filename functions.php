@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'VF_VERSION', '1.3.6' );
+define( 'VF_VERSION', '1.3.7' );
 // Last release that changed page content. Code-only releases don't ask you to update pages.
 define( 'VF_CONTENT_VERSION', '1.2.1' );
 define( 'VF_PHONE', '0470 388 214' );
@@ -645,6 +645,19 @@ function vf_migrate_136() {
 }
 add_action( 'init', 'vf_migrate_136', 128 );
 
+/**
+ * 1.3.7: Careers page gets the online driver application form.
+ */
+function vf_migrate_137() {
+	if ( get_option( 'vf_migrated_137' ) || ! get_option( 'vf_setup_version' ) ) {
+		return;
+	}
+	update_option( 'vf_migrated_137', 'running', false );
+	$done = vf_refresh_pages( array( 'careers' ) );
+	update_option( 'vf_migrated_137', VF_VERSION . ': ' . implode( ', ', $done ), false );
+}
+add_action( 'init', 'vf_migrate_137', 129 );
+
 function vf_admin_menu() {
 	add_theme_page( __( 'Vertex Freight setup', 'vertex-freight' ), __( 'Vertex Freight setup', 'vertex-freight' ), 'edit_theme_options', 'vf-setup', 'vf_setup_page' );
 }
@@ -1116,6 +1129,294 @@ function vf_handle_quote() {
 }
 add_action( 'admin_post_nopriv_vf_quote', 'vf_handle_quote' );
 
+/* -------------------------------------------------------------------------
+ * Driver application form: [vertex_driver_form] on the Careers page.
+ * Uses the same email path (wp_mail, sent by WP Mail SMTP), recipient and spam checks as the quote form.
+ * ---------------------------------------------------------------------- */
+
+// Kept in step with DRIVER_TRUCKS and DRIVER_WORK in _source/scripts/build.py.
+define( 'VF_DRIVER_TRUCKS', array( 'Prime movers', 'Rigid trucks', 'Both prime movers and rigid trucks', 'Still building my experience' ) );
+define( 'VF_DRIVER_WORK', array( 'Full time', 'Part time', 'Casual', 'Open to any' ) );
+define( 'VF_RESUME_MAX', 5 * 1024 * 1024 );
+
+function vf_driver_form_shortcode() {
+	$msg = '<p class="form-msg" role="status" aria-live="polite"></p>';
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+	$state = isset( $_GET['apply'] ) ? sanitize_key( wp_unslash( $_GET['apply'] ) ) : '';
+	if ( 'sent' === $state ) {
+		$msg = '<p class="form-msg" role="status">' . esc_html__( 'Thanks, your application has been sent. We read every application and will call you if your experience suits the work we have.', 'vertex-freight' ) . '</p>';
+	} elseif ( 'invalid' === $state ) {
+		$msg = '<p class="form-msg err" role="alert">' . esc_html__( 'Please fill in your name, suburb, phone, a valid email address and your driving experience, tick the consent box, then send again.', 'vertex-freight' ) . '</p>';
+	} elseif ( 'file' === $state ) {
+		$msg = '<p class="form-msg err" role="alert">' . esc_html__( 'Your resume could not be attached. Please use a PDF or Word (.docx) file up to 5 MB, or send the form without it and email your resume separately.', 'vertex-freight' ) . '</p>';
+	} elseif ( 'limit' === $state ) {
+		$msg = '<p class="form-msg err" role="alert">' . esc_html( sprintf( 'You have sent several applications in a short time. Please wait a few minutes, or call %s.', VF_PHONE ) ) . '</p>';
+	} elseif ( 'error' === $state ) {
+		$msg = '<p class="form-msg err" role="alert">' . esc_html( sprintf( 'Your application could not be sent. Please email %1$s or call %2$s.', vf_quote_recipient(), VF_PHONE ) ) . '</p>';
+	}
+	$tpl = vf_resolve_tokens( vf_read_file( get_template_directory() . '/inc/driver-form.html' ) );
+	return str_replace(
+		array( '%%ACTION%%', '%%TS%%', '%%MSG%%' ),
+		array( esc_url( admin_url( 'admin-post.php' ) ), esc_attr( (string) time() ), $msg ),
+		$tpl
+	);
+}
+add_shortcode( 'vertex_driver_form', 'vf_driver_form_shortcode' );
+
+/**
+ * A value accepted only from the list the form offers.
+ */
+function vf_post_choice( $key, $allowed ) {
+	$value = vf_post_field( $key, 80 );
+	return in_array( $value, $allowed, true ) ? $value : '';
+}
+
+/**
+ * Checks the optional resume upload. Returns '' when none was sent, false when it can't be accepted,
+ * or the path of a private temporary copy named "Resume - <name>.<ext>" that the caller must delete.
+ * Only PDF and Word .docx files up to 5 MB are accepted, checked by their contents as well as their
+ * name. The file is never saved to the media library or anywhere on the website.
+ */
+function vf_driver_resume( $name ) {
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing
+	if ( empty( $_FILES['resume'] ) || ! is_array( $_FILES['resume'] ) || ! isset( $_FILES['resume']['error'] ) || is_array( $_FILES['resume']['error'] ) ) {
+		return '';
+	}
+	$file = $_FILES['resume']; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput
+	if ( UPLOAD_ERR_NO_FILE === (int) $file['error'] ) {
+		return '';
+	}
+	if ( UPLOAD_ERR_OK !== (int) $file['error'] || ! is_uploaded_file( $file['tmp_name'] ) ) {
+		return false;
+	}
+	$size = (int) filesize( $file['tmp_name'] );
+	if ( $size < 100 || $size > VF_RESUME_MAX ) {
+		return false;
+	}
+	$ext = strtolower( pathinfo( (string) $file['name'], PATHINFO_EXTENSION ) );
+	if ( ! in_array( $ext, array( 'pdf', 'docx' ), true ) ) {
+		return false;
+	}
+	$fh   = fopen( $file['tmp_name'], 'rb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	$head = $fh ? (string) fread( $fh, 5 ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions
+	if ( $fh ) {
+		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	}
+	if ( 'pdf' === $ext && '%PDF-' !== $head ) {
+		return false;
+	}
+	if ( 'docx' === $ext ) {
+		if ( "PK\x03\x04" !== substr( $head, 0, 4 ) ) {
+			return false;
+		}
+		// A real Word document, and not one carrying macros.
+		if ( class_exists( 'ZipArchive' ) ) {
+			$zip = new ZipArchive();
+			if ( true !== $zip->open( $file['tmp_name'] ) ) {
+				return false;
+			}
+			$ok = false !== $zip->locateName( 'word/document.xml' ) && false === $zip->locateName( 'word/vbaProject.bin' );
+			$zip->close();
+			if ( ! $ok ) {
+				return false;
+			}
+		}
+	}
+	$dir = trailingslashit( get_temp_dir() ) . 'vf-resume-' . wp_generate_password( 16, false );
+	if ( ! wp_mkdir_p( $dir ) ) {
+		return false;
+	}
+	$label = trim( preg_replace( '/[^A-Za-z0-9 \'-]/', '', $name ) );
+	$path  = $dir . '/' . sanitize_file_name( 'Resume - ' . ( '' !== $label ? $label : 'applicant' ) . '.' . $ext );
+	if ( ! copy( $file['tmp_name'], $path ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
+		@rmdir( $dir ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		return false;
+	}
+	return $path;
+}
+
+function vf_handle_driver() {
+	$back = wp_get_referer();
+	if ( ! $back ) {
+		$back = vf_url( 'careers' );
+	}
+	$back = remove_query_arg( 'apply', $back );
+	$back = preg_replace( '/#.*$/', '', $back );
+	$go   = function ( $state ) use ( $back ) {
+		wp_safe_redirect( add_query_arg( 'apply', $state, $back ) . '#apply' );
+		exit;
+	};
+
+	// Spam checks: hidden field filled in, or form sent within 4 seconds of loading.
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing
+	$ts = isset( $_POST['vf_ts'] ) ? (int) $_POST['vf_ts'] : 0;
+	if ( '' !== vf_post_field( 'website' ) || ( $ts && ( time() - $ts ) < 4 ) ) {
+		vf_log_blocked( 'Driver application: hidden field filled in or sent too fast', 9, array( 'Name' => vf_post_field( 'name', 120 ), 'Email' => vf_post_field( 'email', 160 ) ) );
+		$go( 'sent' );
+	}
+
+	// Rate limit: at most 3 applications from one address in 15 minutes.
+	$ip       = vf_client_ip();
+	$rate_key = 'vf_d_' . md5( $ip );
+	$count    = (int) get_transient( $rate_key );
+	if ( $count >= 3 ) {
+		$go( 'limit' );
+	}
+	set_transient( $rate_key, $count + 1, 15 * MINUTE_IN_SECONDS );
+
+	$name   = vf_post_field( 'name', 120 );
+	$phone  = vf_post_field( 'phone', 40 );
+	$email  = sanitize_email( vf_post_field( 'email', 160 ) );
+	$suburb = vf_post_field( 'suburb', 120 );
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing
+	$experience = isset( $_POST['experience'] ) ? mb_substr( sanitize_textarea_field( wp_unslash( $_POST['experience'] ) ), 0, 3000 ) : '';
+	if ( '' === $name || '' === $phone || '' === $suburb || '' === trim( $experience ) || ! is_email( $email ) || 'yes' !== vf_post_field( 'consent', 10 ) ) {
+		$go( 'invalid' );
+	}
+
+	$fields = array(
+		'Name'               => $name,
+		'Suburb'             => $suburb,
+		'Phone'              => $phone,
+		'Email'              => $email,
+		'Trucks driven'      => vf_post_choice( 'trucks', VF_DRIVER_TRUCKS ),
+		'Work wanted'        => vf_post_choice( 'work', VF_DRIVER_WORK ),
+		'Can start'          => vf_post_field( 'start', 120 ),
+		'Days and shifts'    => vf_post_field( 'shifts', 160 ),
+		'Driving experience' => $experience,
+	);
+	// Duplicate check: the same application sent twice within 10 minutes is only emailed once.
+	$dup_key = 'vf_dd_' . md5( strtolower( $email ) . '|' . $experience );
+	if ( get_transient( $dup_key ) ) {
+		$go( 'sent' );
+	}
+
+	$reasons = array();
+	$score   = vf_spam_score( $fields, $ip, $back, $reasons, array( 'Name', 'Suburb', 'Can start', 'Days and shifts', 'Driving experience' ), array( 'Driving experience' ) );
+	if ( $score >= 4 ) {
+		vf_log_blocked( 'Driver application: ' . implode( ', ', $reasons ), $score, $fields );
+		$go( 'sent' );
+	}
+
+	// The resume is checked only for applications that passed the spam checks.
+	$resume = vf_driver_resume( $name );
+	if ( false === $resume ) {
+		$go( 'file' );
+	}
+	set_transient( $dup_key, 1, 10 * MINUTE_IN_SECONDS );
+
+	$body = "New driver application from the Vertex Freight website\n\n";
+	foreach ( $fields as $label => $value ) {
+		if ( '' !== $value ) {
+			$body .= $label . ': ' . $value . "\n";
+		}
+	}
+	$body   .= 'Resume: ' . ( $resume ? 'attached' : 'not sent' ) . "\n";
+	$subject = sprintf( 'Driver application: %s (%s)', $name, $suburb );
+	if ( $score >= 2 ) {
+		$subject = '[Possible spam] ' . $subject;
+		$body   .= "\nSpam check: this application looks like it could be spam (" . implode( ', ', $reasons ) . "). Check before replying.\n";
+	}
+	$host       = preg_replace( '/^www\./', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+	$from       = apply_filters( 'vf_quote_from', 'noreply@' . $host );
+	$reply_name = trim( preg_replace( '/[^\p{L}\p{N} .\'-]/u', '', $name ) );
+	$headers    = array(
+		'From: Vertex Freight Website <' . $from . '>',
+		'Reply-To: ' . ( '' !== $reply_name ? $reply_name . ' <' . $email . '>' : $email ),
+		'Content-Type: text/html; charset=UTF-8',
+	);
+	$html = vf_driver_email_html( $fields, (bool) $resume, $back, $score >= 2 ? $reasons : array() );
+	$alt  = function ( $phpmailer ) use ( $body ) {
+		$phpmailer->AltBody = $body;
+	};
+	add_action( 'phpmailer_init', $alt );
+	$sent = wp_mail( vf_quote_recipient(), $subject, $html, $headers, $resume ? array( $resume ) : array() );
+	remove_action( 'phpmailer_init', $alt );
+
+	// The temporary copy of the resume is deleted as soon as the email has gone.
+	if ( $resume ) {
+		@unlink( $resume ); // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
+		@rmdir( dirname( $resume ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
+	}
+	$go( $sent ? 'sent' : 'error' );
+}
+add_action( 'admin_post_nopriv_vf_driver', 'vf_handle_driver' );
+add_action( 'admin_post_vf_driver', 'vf_handle_driver' );
+
+/**
+ * The driver application email, in the same layout as the quote email. Every value from the form is escaped.
+ */
+function vf_driver_email_html( $f, $has_resume, $page, $warn = array() ) {
+	$e     = function ( $v ) {
+		return esc_html( (string) $v );
+	};
+	$navy  = '#1C2E47';
+	$steel = '#5882B6';
+	$ink   = '#14202F';
+	$muted = '#5D6B7E';
+	$line  = '#E3E9F1';
+	$font  = 'font-family:Arial,Helvetica,sans-serif;';
+	$tel   = preg_replace( '/[^0-9+]/', '', $f['Phone'] );
+	$first = trim( strtok( $f['Name'], ' ' ) );
+	$mail  = 'mailto:' . $f['Email'] . '?subject=' . rawurlencode( 'Re: Your driver application with Vertex Freight' ) . '&body=' . rawurlencode( 'Hi ' . $first . ",\n\n" );
+
+	$btn = function ( $href, $label, $primary ) use ( $font, $navy ) {
+		$style = $primary ? "background:$navy;color:#ffffff;border:2px solid $navy;" : "background:#ffffff;color:$navy;border:2px solid #C5D2E2;";
+		return '<a href="' . esc_url( $href, array( 'tel', 'mailto', 'https' ) ) . '" style="' . $style . $font . 'display:inline-block;font-size:15px;font-weight:bold;line-height:20px;padding:11px 18px;border-radius:6px;text-decoration:none;margin:0 8px 8px 0;">' . esc_html( $label ) . '</a>';
+	};
+	$row = function ( $label, $value, $html = false ) use ( $e, $font, $ink, $muted, $line ) {
+		if ( '' === (string) $value ) {
+			return '';
+		}
+		return '<tr><td class="lbl" style="' . $font . "padding:10px 12px 10px 0;border-bottom:1px solid $line;color:$muted;font-size:14px;width:150px;vertical-align:top;\">" . $e( $label ) . '</td>'
+			. '<td style="' . $font . "padding:10px 0;border-bottom:1px solid $line;color:$ink;font-size:15px;font-weight:bold;vertical-align:top;\">" . ( $html ? $value : $e( $value ) ) . '</td></tr>';
+	};
+	$section = function ( $title, $rows ) use ( $font, $steel ) {
+		if ( '' === $rows ) {
+			return '';
+		}
+		return '<tr><td class="px" style="padding:22px 32px 0;"><p style="' . $font . "margin:0 0 4px;font-size:13px;font-weight:bold;letter-spacing:.06em;color:$steel;\">" . esc_html( strtoupper( $title ) ) . '</p>'
+			. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">' . $rows . '</table></td></tr>';
+	};
+	$link = function ( $href, $text ) use ( $steel ) {
+		return '<a href="' . esc_url( $href, array( 'tel', 'mailto', 'https', 'http' ) ) . '" style="color:' . $steel . ';text-decoration:underline;">' . esc_html( $text ) . '</a>';
+	};
+
+	$alert = '';
+	if ( $warn ) {
+		$alert = '<tr><td class="px" style="padding:20px 32px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="' . $font . 'background:#FFF4DC;border:1px solid #F0C36D;border-radius:8px;padding:12px 14px;color:#6B4A0E;font-size:14px;line-height:20px;">'
+			. '<strong>This application could be spam.</strong> Check it before replying. Reason: ' . esc_html( implode( ', ', $warn ) ) . '.</td></tr></table></td></tr>';
+	}
+
+	$buttons = ( $tel ? $btn( 'tel:' . $tel, 'Call ' . ( $first ? $first : 'applicant' ), true ) : '' ) . $btn( $mail, 'Reply by email', false );
+
+	$applicant = $row( 'Name', $f['Name'] ) . $row( 'Suburb', $f['Suburb'] )
+		. $row( 'Phone', $tel ? $link( 'tel:' . $tel, $f['Phone'] ) : '', true )
+		. $row( 'Email', $link( 'mailto:' . $f['Email'], $f['Email'] ), true );
+	$work      = $row( 'Trucks driven', $f['Trucks driven'] ) . $row( 'Work wanted', $f['Work wanted'] )
+		. $row( 'Can start', $f['Can start'] ) . $row( 'Days and shifts', $f['Days and shifts'] )
+		. $row( 'Resume', $has_resume ? 'Attached to this email' : 'Not sent' );
+	$details   = '<tr><td class="px" style="padding:22px 32px 0;"><p style="' . $font . "margin:0 0 8px;font-size:13px;font-weight:bold;letter-spacing:.06em;color:$steel;\">DRIVING EXPERIENCE</p>"
+		. '<div style="' . $font . "font-size:15px;line-height:23px;color:$ink;background:#F7F9FC;border-left:4px solid $steel;border-radius:4px;padding:12px 16px;\">" . nl2br( $e( $f['Driving experience'] ) ) . '</div></td></tr>';
+
+	$intro = $e( $f['Name'] ) . ( $f['Suburb'] ? ' from <strong>' . $e( $f['Suburb'] ) . '</strong>' : '' ) . ' has applied to drive with Vertex Freight.'
+		. ( $f['Trucks driven'] ? ' Experience: ' . $e( strtolower( $f['Trucks driven'] ) ) . '.' : '' );
+
+	return vf_email_frame(
+		array(
+			'title'     => 'New driver application',
+			'preheader' => $e( $f['Name'] . ( $f['Suburb'] ? ', ' . $f['Suburb'] : '' ) ) . ' &middot; ' . $e( $f['Phone'] ),
+			'kicker'    => 'Website driver application',
+			'alert'     => $alert,
+			'heading'   => 'New driver application',
+			'intro'     => $intro,
+			'buttons'   => $buttons,
+			'rows'      => $section( 'Applicant', $applicant ) . $section( 'Work', $work ) . $details,
+			'footer'    => 'Press Reply to answer ' . $e( $first ? $first : 'the applicant' ) . ' directly. Sent from the driver application form on ' . $link( $page, preg_replace( '~^https?://~', '', untrailingslashit( $page ) ) ) . '.',
+		)
+	);
+}
+
 /**
  * The quote request email, laid out for mail apps (tables and inline styles only).
  * Every value from the form is escaped. $warn holds spam-check reasons when the request looked doubtful.
@@ -1130,7 +1431,6 @@ function vf_quote_email_html( $f, $page, $warn = array() ) {
 	$muted = '#5D6B7E';
 	$line  = '#E3E9F1';
 	$font  = "font-family:Arial,Helvetica,sans-serif;";
-	$logo  = get_template_directory_uri() . '/assets/vertex-freight-logo-white.png';
 
 	$date = $f['Preferred date'];
 	$d    = $date ? DateTime::createFromFormat( 'Y-m-d', $date ) : false;
@@ -1216,26 +1516,48 @@ function vf_quote_email_html( $f, $page, $warn = array() ) {
 
 	$intro = sprintf( '%s %s', $e( $f['Name'] ), $f['Company'] ? 'from ' . $e( $f['Company'] ) . ' ' : '' ) . 'would like a quote' . ( $f['Service'] ? ' for <strong>' . $e( strtolower( $f['Service'] ) ) . '</strong>' : '' ) . '.';
 
-	return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>New quote request</title>'
+	return vf_email_frame(
+		array(
+			'title'     => 'New quote request',
+			'preheader' => $e( trim( $f['Pickup'] . ( $f['Pickup'] && $f['Delivery'] ? ' to ' : '' ) . $f['Delivery'] ) ?: 'New quote request' ) . ' &middot; ' . $e( $f['Phone'] ),
+			'kicker'    => 'Website quote request',
+			'alert'     => $alert,
+			'heading'   => 'New quote request',
+			'intro'     => $intro,
+			'buttons'   => $buttons,
+			'rows'      => $route_block . $section( 'Customer', $customer ) . $section( 'The job', $job ) . $details,
+			'footer'    => 'Press Reply to answer ' . $e( $first ? $first : 'the customer' ) . ' directly. Sent from the quote form on ' . $link( $page, preg_replace( '~^https?://~', '', untrailingslashit( $page ) ) ) . '.',
+		)
+	);
+}
+
+/**
+ * The branded email layout shared by the quote and driver application emails (tables and inline styles only).
+ * Every value in $a must already be escaped HTML.
+ */
+function vf_email_frame( $a ) {
+	$navy  = '#1C2E47';
+	$ink   = '#14202F';
+	$muted = '#5D6B7E';
+	$font  = 'font-family:Arial,Helvetica,sans-serif;';
+	$logo  = get_template_directory_uri() . '/assets/vertex-freight-logo-white.png';
+	return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>' . esc_html( $a['title'] ) . '</title>'
 		. '<style>@media (max-width:520px){.px{padding-left:20px!important;padding-right:20px!important}.lbl{width:105px!important}.rc{display:block!important;width:auto!important}.hd-r{display:none!important}}</style></head>'
 		. '<body style="margin:0;padding:0;background:#E9EEF4;">'
-		. '<div style="display:none;max-height:0;overflow:hidden;">' . $e( trim( $f['Pickup'] . ( $f['Pickup'] && $f['Delivery'] ? ' to ' : '' ) . $f['Delivery'] ) ?: 'New quote request' ) . ' &middot; ' . $e( $f['Phone'] ) . '</div>'
+		. '<div style="display:none;max-height:0;overflow:hidden;">' . $a['preheader'] . '</div>'
 		. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#E9EEF4;"><tr><td align="center" style="padding:24px 12px;">'
 		. '<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->'
 		. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:10px;overflow:hidden;">'
 		. '<tr><td class="px" style="background:' . $navy . ';padding:22px 32px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
 		. '<td style="vertical-align:middle;"><img src="' . esc_url( $logo ) . '" width="150" height="55" alt="Vertex Freight" style="display:block;border:0;width:150px;height:auto;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:bold;"></td>'
-		. '<td class="hd-r" align="right" style="' . $font . 'vertical-align:middle;color:#A9C6EA;font-size:13px;line-height:18px;">Website quote request<br>' . esc_html( wp_date( 'D j M Y, g:i a' ) ) . '</td>'
+		. '<td class="hd-r" align="right" style="' . $font . 'vertical-align:middle;color:#A9C6EA;font-size:13px;line-height:18px;">' . esc_html( $a['kicker'] ) . '<br>' . esc_html( wp_date( 'D j M Y, g:i a' ) ) . '</td>'
 		. '</tr></table></td></tr>'
-		. $alert
-		. '<tr><td class="px" style="padding:28px 32px 0;"><h1 style="' . $font . "margin:0 0 8px;font-size:24px;line-height:30px;color:$ink;\">New quote request</h1>"
-		. '<p style="' . $font . "margin:0 0 18px;font-size:16px;line-height:24px;color:$muted;\">" . $intro . '</p>' . $buttons . '</td></tr>'
-		. $route_block
-		. $section( 'Customer', $customer )
-		. $section( 'The job', $job )
-		. $details
+		. $a['alert']
+		. '<tr><td class="px" style="padding:28px 32px 0;"><h1 style="' . $font . "margin:0 0 8px;font-size:24px;line-height:30px;color:$ink;\">" . esc_html( $a['heading'] ) . '</h1>'
+		. '<p style="' . $font . "margin:0 0 18px;font-size:16px;line-height:24px;color:$muted;\">" . $a['intro'] . '</p>' . $a['buttons'] . '</td></tr>'
+		. $a['rows']
 		. '<tr><td class="px" style="' . $font . "padding:26px 32px 28px;font-size:13px;line-height:19px;color:$muted;\">"
-		. 'Press Reply to answer ' . $e( $first ? $first : 'the customer' ) . ' directly. Sent from the quote form on ' . $link( $page, preg_replace( '~^https?://~', '', untrailingslashit( $page ) ) ) . '.</td></tr>'
+		. $a['footer'] . '</td></tr>'
 		. '</table><!--[if mso]></td></tr></table><![endif]-->'
 		. '<p style="' . $font . 'margin:14px 0 0;font-size:12px;color:#7F8DA0;">Vertex Freight Pty Ltd &middot; ABN ' . esc_html( VF_ABN ) . ' &middot; ' . esc_html( VF_PHONE ) . '</p>'
 		. '</td></tr></table></body></html>';
@@ -1247,12 +1569,21 @@ function vf_client_ip() {
 }
 
 /**
- * Scores a quote request for spam. 0 is clean; 2 to 3 is sent with a warning; 4 or more is blocked.
+ * Scores a form message for spam. 0 is clean; 2 to 3 is sent with a warning; 4 or more is blocked.
+ * $text_keys are the free-text fields checked for sales pitches; $content_keys are the ones sent to Akismet.
+ * Both default to the quote form's fields.
  */
-function vf_spam_score( $fields, $ip, $permalink, &$reasons ) {
+function vf_spam_score( $fields, $ip, $permalink, &$reasons, $text_keys = null, $content_keys = null ) {
 	$score = 0;
 	$all   = implode( ' ', $fields );
-	$text  = strtolower( $fields['Name'] . ' ' . $fields['Company'] . ' ' . $fields['Pickup'] . ' ' . $fields['Delivery'] . ' ' . $fields['Freight details'] );
+	$pick  = function ( $keys, $sep ) use ( $fields ) {
+		$out = array();
+		foreach ( $keys as $k ) {
+			$out[] = isset( $fields[ $k ] ) ? (string) $fields[ $k ] : '';
+		}
+		return implode( $sep, $out );
+	};
+	$text  = strtolower( $pick( $text_keys ? $text_keys : array( 'Name', 'Company', 'Pickup', 'Delivery', 'Freight details' ), ' ' ) );
 
 	// Links, not counting links back to this website (for example a shared load plan).
 	$links  = preg_match_all( '~(https?://|www\.)~i', $all );
@@ -1324,7 +1655,7 @@ function vf_spam_score( $fields, $ip, $permalink, &$reasons ) {
 					'comment_type'         => 'contact-form',
 					'comment_author'       => $fields['Name'],
 					'comment_author_email' => $fields['Email'],
-					'comment_content'      => trim( $fields['Company'] . "\n" . $fields['Freight details'] ),
+					'comment_content'      => trim( $pick( $content_keys ? $content_keys : array( 'Company', 'Freight details' ), "\n" ) ),
 					'blog_lang'            => get_locale(),
 					'blog_charset'         => get_option( 'blog_charset' ),
 				)
@@ -1379,7 +1710,7 @@ function vf_blocked_admin_page() {
 		delete_option( 'vf_blocked_quotes' );
 	}
 	$log = get_option( 'vf_blocked_quotes', array() );
-	echo '<div class="wrap"><h1>Blocked quote requests</h1><p>Quote form messages the website treated as spam and did not email to you. The last 50 are kept here in case a real enquiry was caught by mistake.</p>';
+	echo '<div class="wrap"><h1>Blocked quote requests</h1><p>Quote form and driver application messages the website treated as spam and did not email to you. The last 50 are kept here in case a real enquiry was caught by mistake.</p>';
 	if ( empty( $log ) ) {
 		echo '<p><strong>Nothing has been blocked.</strong></p></div>';
 		return;

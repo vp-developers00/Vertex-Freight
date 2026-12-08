@@ -29,6 +29,17 @@
     ['pointerdown', 'keydown', 'input', 'touchstart'].forEach(function (ev) { fm.addEventListener(ev, mark, { passive: true }); });
   });
 
+  // Driver application: check the resume before sending, so a large or unsupported file is caught straight away.
+  Array.prototype.forEach.call(document.querySelectorAll('form.driver-form input[type="file"]'), function (inp) {
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0], err = '';
+      if (f && !/\.(pdf|docx)$/i.test(f.name)) err = 'Please choose a PDF or Word (.docx) file.';
+      else if (f && f.size > 5 * 1024 * 1024) err = 'This file is larger than 5 MB. Please choose a smaller file, or send the form without it.';
+      inp.setCustomValidity(err);
+      if (err) inp.reportValidity();
+    });
+  });
+
   // NSW map: highlight the trips from one start point.
   Array.prototype.forEach.call(document.querySelectorAll('.map-chips'), function (group) {
     var map = group.parentNode.querySelector('.nswmap');
@@ -70,34 +81,39 @@
   }
 
   // Static preview only: forms with data-mailto open the visitor's email app.
-  // The WordPress theme posts the form to the server and emails it instead.
-  var form = document.querySelector('form.quote-form[data-mailto]');
-  if (form) {
+  // The WordPress theme posts the forms to the server and emails them instead.
+  Array.prototype.forEach.call(document.querySelectorAll('form.quote-form[data-mailto]'), function (form) {
+    var driver = form.getAttribute('data-kind') === 'driver';
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var msg = form.querySelector('.form-msg');
       if (!form.checkValidity()) {
         msg.className = 'form-msg err';
-        msg.textContent = 'Please fill in your name, phone and a valid email address.';
+        msg.textContent = driver
+          ? 'Please fill in your name, suburb, phone, a valid email address and your driving experience, and tick the consent box.'
+          : 'Please fill in your name, phone and a valid email address.';
         var bad = form.querySelector(':invalid');
         if (bad) bad.focus();
         return;
       }
       var d = new FormData(form);
       if (d.get('website')) return;
-      var labels = { name: 'Name', company: 'Company', phone: 'Phone', email: 'Email', service: 'Service', combination: 'Combination', trailer: 'Trailer',
-        pickup: 'Pickup', delivery: 'Delivery', date: 'Preferred date', weight: 'Approx. weight', freight: 'Freight details' };
+      var labels = driver
+        ? { name: 'Name', suburb: 'Suburb', phone: 'Phone', email: 'Email', trucks: 'Trucks driven', work: 'Work wanted',
+          start: 'Can start', shifts: 'Days and shifts', experience: 'Driving experience' }
+        : { name: 'Name', company: 'Company', phone: 'Phone', email: 'Email', service: 'Service', combination: 'Combination', trailer: 'Trailer',
+          pickup: 'Pickup', delivery: 'Delivery', date: 'Preferred date', weight: 'Approx. weight', freight: 'Freight details' };
       var lines = [];
       Object.keys(labels).forEach(function (k) {
         var v = (d.get(k) || '').toString().trim();
         if (v) lines.push(labels[k] + ': ' + v);
       });
-      var subject = 'Quote request: ' + (d.get('service') || 'Transport') + ' (' + d.get('name') + ')';
+      var subject = driver ? 'Driver application: ' + d.get('name') : 'Quote request: ' + (d.get('service') || 'Transport') + ' (' + d.get('name') + ')';
       msg.className = 'form-msg';
       msg.textContent = 'Your email app should now open with these details ready to send. If it does not, email ' +
         form.getAttribute('data-mailto') + ' or call 0470 388 214.';
       window.location.href = 'mailto:' + form.getAttribute('data-mailto') + '?subject=' + encodeURIComponent(subject) +
         '&body=' + encodeURIComponent(lines.join('\n'));
     });
-  }
+  });
 })();

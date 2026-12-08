@@ -357,6 +357,14 @@ table.lanes{width:100%;border-collapse:collapse;font-size:15.5px;margin:.4em 0 .
 .form-msg{grid-column:1/-1;padding:14px 16px;border-radius:8px;background:#E6F0FC;color:var(--deep);font-weight:500;margin:0}
 .form-msg.err{background:#FCEBEA;color:#7A1F1A}
 .form-msg:empty{display:none}
+.field-hint{margin:0;font-size:14px;color:var(--muted)}
+.quote-form input[type=file]{padding:10px 12px;min-height:0}
+.field-check{flex-direction:row;align-items:flex-start;gap:12px}
+.field-check input[type=checkbox]{width:22px;height:22px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--deep)}
+.field-check label{font-weight:500}
+.steps-list{margin:0 0 16px;padding-left:1.3em}
+.steps-list li{margin:0 0 8px}
+.side-card p a{color:#fff;text-decoration:underline}
 .contact-list{list-style:none;padding:0;margin:0 0 16px}
 .contact-list li{display:flex;gap:14px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.12)}
 .contact-list .ic{color:var(--sky);margin-top:2px}
