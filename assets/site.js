@@ -111,7 +111,7 @@
       var subject = driver ? 'Driver application: ' + d.get('name') : 'Quote request: ' + (d.get('service') || 'Transport') + ' (' + d.get('name') + ')';
       msg.className = 'form-msg';
       msg.textContent = 'Your email app should now open with these details ready to send. If it does not, email ' +
-        form.getAttribute('data-mailto') + ' or call 0470 388 214.';
+        form.getAttribute('data-mailto') + ' or call 0448 305 167.';
       window.location.href = 'mailto:' + form.getAttribute('data-mailto') + '?subject=' + encodeURIComponent(subject) +
         '&body=' + encodeURIComponent(lines.join('\n'));
     });

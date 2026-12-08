@@ -13,11 +13,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'VF_VERSION', '1.3.7' );
+define( 'VF_VERSION', '1.3.9' );
 // Last release that changed page content. Code-only releases don't ask you to update pages.
 define( 'VF_CONTENT_VERSION', '1.2.1' );
-define( 'VF_PHONE', '0470 388 214' );
-define( 'VF_TEL', '+61470388214' );
+define( 'VF_PHONE', '0448 305 167' );
+define( 'VF_TEL', '+61448305167' );
 define( 'VF_EMAIL', 'info@vertexfreight.com.au' );
 define( 'VF_ABN', '21 689 570 367' );
 define( 'VF_FONTS', 'https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap' );
@@ -646,17 +646,30 @@ function vf_migrate_136() {
 add_action( 'init', 'vf_migrate_136', 128 );
 
 /**
- * 1.3.7: Careers page gets the online driver application form.
+ * 1.3.8: New phone number (0448 305 167) on every theme page.
  */
-function vf_migrate_137() {
-	if ( get_option( 'vf_migrated_137' ) || ! get_option( 'vf_setup_version' ) ) {
+function vf_migrate_138() {
+	if ( get_option( 'vf_migrated_138' ) || ! get_option( 'vf_setup_version' ) ) {
 		return;
 	}
-	update_option( 'vf_migrated_137', 'running', false );
-	$done = vf_refresh_pages( array( 'careers' ) );
-	update_option( 'vf_migrated_137', VF_VERSION . ': ' . implode( ', ', $done ), false );
+	update_option( 'vf_migrated_138', 'running', false );
+	$done = vf_refresh_pages( wp_list_pluck( vf_pages_manifest(), 'slug' ) );
+	update_option( 'vf_migrated_138', VF_VERSION . ': ' . implode( ', ', $done ), false );
 }
-add_action( 'init', 'vf_migrate_137', 129 );
+add_action( 'init', 'vf_migrate_138', 129 );
+
+/**
+ * 1.3.9: Careers page gets the online driver application form.
+ */
+function vf_migrate_139() {
+	if ( get_option( 'vf_migrated_139' ) || ! get_option( 'vf_setup_version' ) ) {
+		return;
+	}
+	update_option( 'vf_migrated_139', 'running', false );
+	$done = vf_refresh_pages( array( 'careers' ) );
+	update_option( 'vf_migrated_139', VF_VERSION . ': ' . implode( ', ', $done ), false );
+}
+add_action( 'init', 'vf_migrate_139', 130 );
 
 function vf_admin_menu() {
 	add_theme_page( __( 'Vertex Freight setup', 'vertex-freight' ), __( 'Vertex Freight setup', 'vertex-freight' ), 'edit_theme_options', 'vf-setup', 'vf_setup_page' );

@@ -86,11 +86,11 @@ if ( $vf_news_page ) {
 		);
 		?>
 	<?php else : ?>
-		<p><?php esc_html_e( 'No articles here yet. Check back soon, or call us on 0470 388 214 to talk about your freight.', 'vertex-freight' ); ?></p>
+		<p><?php esc_html_e( 'No articles here yet. Check back soon, or call us on 0448 305 167 to talk about your freight.', 'vertex-freight' ); ?></p>
 	<?php endif; ?>
 	</div>
 	<?php vf_news_aside( 0, false ); ?>
 </div></section>
 <?php
-vf_cta_band( 'Need a transport partner?', 'Contract transport, local delivery, linehaul and interstate freight from Newcastle. Call 0470 388 214 or send a request, 24/7.' );
+vf_cta_band( 'Need a transport partner?', 'Contract transport, local delivery, linehaul and interstate freight from Newcastle. Call 0448 305 167 or send a request, 24/7.' );
 get_footer();
