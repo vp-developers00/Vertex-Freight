@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'VF_VERSION', '1.3.5' );
+define( 'VF_VERSION', '1.3.6' );
 // Last release that changed page content. Code-only releases don't ask you to update pages.
 define( 'VF_CONTENT_VERSION', '1.2.1' );
 define( 'VF_PHONE', '0470 388 214' );
@@ -631,6 +631,19 @@ function vf_migrate_130() {
 	update_option( 'vf_migrated_130', VF_VERSION . ': ' . implode( ', ', $done ), false );
 }
 add_action( 'init', 'vf_migrate_130', 127 );
+
+/**
+ * 1.3.6: Driver licence classes removed from the site copy.
+ */
+function vf_migrate_136() {
+	if ( get_option( 'vf_migrated_136' ) || ! get_option( 'vf_setup_version' ) ) {
+		return;
+	}
+	update_option( 'vf_migrated_136', 'running', false );
+	$done = vf_refresh_pages( array( 'home', 'about', 'careers', 'services', 'local-delivery', 'fleet', 'faq' ) );
+	update_option( 'vf_migrated_136', VF_VERSION . ': ' . implode( ', ', $done ), false );
+}
+add_action( 'init', 'vf_migrate_136', 128 );
 
 function vf_admin_menu() {
 	add_theme_page( __( 'Vertex Freight setup', 'vertex-freight' ), __( 'Vertex Freight setup', 'vertex-freight' ), 'edit_theme_options', 'vf-setup', 'vf_setup_page' );

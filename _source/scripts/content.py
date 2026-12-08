@@ -112,16 +112,16 @@ def two_col(main, current=None):
 
 def combo_rows():
     rows = [
-        ('rigid', 'Medium and heavy rigid tautliners', 'Up to 12.5 m', 'MR and HR licence', '10 to 14 pallet spaces',
+        ('rigid', 'Medium and heavy rigid tautliners', 'Up to 12.5 m', '10 to 14 pallet spaces',
          'Our local delivery trucks for Newcastle and Sydney, with tailgate delivery for sites without a forklift or dock.'),
-        ('semi', 'Single semi-trailer', 'Up to 19 m', 'HC licence', 'About 22 pallet spaces',
+        ('semi', 'Single semi-trailer', 'Up to 19 m', 'About 22 pallet spaces',
          'General access across Australia, for full loads, machinery, mining equipment and linehaul.'),
-        ('bdouble', 'B-double', 'Up to 26 m', 'MC licence', 'About 34 pallet spaces',
+        ('bdouble', 'B-double', 'Up to 26 m', 'About 34 pallet spaces',
          'Runs on the approved B-double network, carrying more freight per trip on linehaul and interstate lanes.'),
     ]
     out = []
-    for k, name, length, lic, pal, text in rows:
-        meta = f'<ul class="combo-meta"><li>{length}</li><li>{lic}</li><li>{pal}</li></ul>'
+    for k, name, length, pal, text in rows:
+        meta = f'<ul class="combo-meta"><li>{length}</li><li>{pal}</li></ul>'
         out.append(f'<div class="combo-row"><div class="combo-fig">{combo_svg(k)}</div>'
                    f'<div class="combo-text"><h3>{name}</h3>{meta}<p>{text}</p></div></div>')
     return '<div class="combos">' + ''.join(out) + '</div>'
@@ -160,7 +160,7 @@ WHY = [
     ('handshake', 'Experienced in contract transport', 'We understand how transport and logistics companies operate, and we build our trucks, drivers and processes into your supply chain.'),
     ('shield', 'Safety comes first', 'Every run is planned around the Heavy Vehicle National Law and Chain of Responsibility, so drivers, freight and the public get home safe.'),
     ('layers', 'The right truck for the job', 'From 10-pallet rigid tautliners with tailgates to B-doubles, we match the truck to the freight and the delivery site.'),
-    ('driver', 'Professional drivers', 'MR, HR, HC and MC licensed drivers who know their routes, your procedures and how to look after your customers.'),
+    ('driver', 'Professional drivers', 'Experienced, licensed drivers who know their routes, your procedures and how to look after your customers.'),
     ('clock', 'Open around the clock', 'We run 24/7, so early starts, overnight linehaul and tight delivery windows are part of a normal day for us.'),
     ('tag', 'Competitive, honest rates', 'Clear pricing agreed upfront, with no surprises on the invoice.'),
 ]
@@ -179,7 +179,7 @@ def page(**kw):
 # ---- HOME
 home_faqs = [
     ('What does Vertex Freight do?', 'Vertex Freight is a Newcastle-based transport company specialising in contract transport. We handle local general freight delivery around Newcastle and Sydney, linehaul and interstate runs for transport and logistics companies, and we move full loads, mining equipment, machinery and generators for businesses Australia-wide.'),
-    ('What trucks do you run?', 'Medium and heavy rigid tautliners carrying 10 to 14 pallets for local delivery, plus prime movers running single semi-trailers and B-doubles for linehaul and interstate work. All are driven by MR, HR, HC and MC licensed drivers.'),
+    ('What trucks do you run?', 'Medium and heavy rigid tautliners carrying 10 to 14 pallets for local delivery, plus prime movers running single semi-trailers and B-doubles for linehaul and interstate work. All are driven by experienced drivers licensed for the truck they drive.'),
     ('Are you available after hours?', f'Yes. We operate 24 hours a day, 7 days a week, including nights, weekends and urgent loads. Call {P} any time.'),
 ]
 page(slug='', label='Home', file='home',
@@ -194,7 +194,7 @@ f'''<section class="hero">{chevrons_bg()}<div class="wrap hero-grid"><div class=
 f'''<section class="facts"><div class="wrap"><ul>
 <li>{icon('clock')}<div><strong>Open 24/7</strong><span>Nights, weekends and early starts</span></div></li>
 <li>{icon('layers')}<div><strong>Rigids to B-doubles</strong><span>10 to 14 pallet rigids, semis and B-doubles</span></div></li>
-<li>{icon('card')}<div><strong>Licensed professionals</strong><span>MR, HR, HC and MC drivers</span></div></li>
+<li>{icon('card')}<div><strong>Licensed professionals</strong><span>Experienced heavy vehicle drivers</span></div></li>
 <li>{icon('route')}<div><strong>Newcastle, Sydney, Australia</strong><span>Local delivery, linehaul and interstate</span></div></li>
 </ul></div></section>''',
 f'''<section class="band"><div class="wrap intro-grid"><div>
@@ -250,7 +250,7 @@ two_col(f'''<h2>Our story</h2>
  ('chat', 'Customer focus', 'We take the time to understand your business, and shape our service around it.'),
 ])}
 <h2>Why partner with us</h2>
-{checklist(['A Newcastle team that\'s available 24 hours a day, 7 days a week', 'Experience handling contract transport for transport and logistics companies', 'A fleet from 10-pallet rigid tautliners to B-doubles', 'Experienced MR, HR, HC and MC licensed drivers', 'Preventative maintenance and daily pre-start checks', 'Operations run to the Heavy Vehicle National Law and Chain of Responsibility', 'Competitive rates, agreed upfront'])}
+{checklist(['A Newcastle team that\'s available 24 hours a day, 7 days a week', 'Experience handling contract transport for transport and logistics companies', 'A fleet from 10-pallet rigid tautliners to B-doubles', 'Experienced, fully licensed heavy vehicle drivers', 'Preventative maintenance and daily pre-start checks', 'Operations run to the Heavy Vehicle National Law and Chain of Responsibility', 'Competitive rates, agreed upfront'])}
 <h2>Why "Vertex"</h2>
 <p>A vertex is the point where lines meet. That\'s the role we play in your supply chain: the point where your freight, our trucks and the road come together. It\'s why our promise is simple: <strong>Your Freight Partner</strong>.</p>'''),
 cta_band('Let\'s move your freight', f'Call {P}, email {E} or send a quote request. We answer 24/7.'),
@@ -259,7 +259,7 @@ cta_band('Let\'s move your freight', f'Call {P}, email {E} or send a quote reque
 # ---- CAREERS
 page(slug='careers', label='Careers', file='careers', parent='about',
      seo_title='Truck Driver Jobs Newcastle | Careers | Vertex Freight',
-     desc='Experienced HC or MC truck driver in Newcastle or the Hunter? Register your interest in linehaul and interstate work with Vertex Freight.',
+     desc='Experienced truck driver in Newcastle or the Hunter? Register your interest in linehaul and interstate work with Vertex Freight.',
      body=[
 page_hero('Careers at Vertex Freight', 'We\'re building a team of professional drivers who take pride in safe, reliable work. If that sounds like you, we\'d like to hear from you.',
           [('About us', 'about'), ('Careers', 'careers')],
@@ -267,7 +267,7 @@ page_hero('Careers at Vertex Freight', 'We\'re building a team of professional d
 two_col(f'''<h2>Drive with Vertex Freight</h2>
 <p>We run local delivery in Newcastle and Sydney, plus linehaul, interstate and point-to-point work, in rigid tautliners, single semi-trailers and B-doubles. As we grow, we\'re always keen to hear from experienced drivers who share our standards for safety and professionalism.</p>
 <h2>What we look for</h2>
-{checklist(['A current MR, HR, HC or MC licence', 'Experience in local delivery or linehaul work', 'A good driving history', 'A solid understanding of fatigue rules, work diaries and load restraint', 'A professional, reliable attitude and pride in your work'])}
+{checklist(['A current heavy vehicle licence for the truck you would drive', 'Experience in local delivery or linehaul work', 'A good driving history', 'A solid understanding of fatigue rules, work diaries and load restraint', 'A professional, reliable attitude and pride in your work'])}
 <h2>What you can expect from us</h2>
 {points([
  ('wrench', 'Well-maintained equipment', 'Prime movers serviced on schedule and checked before every shift.'),
@@ -276,7 +276,7 @@ two_col(f'''<h2>Drive with Vertex Freight</h2>
  ('route', 'Room to grow', 'A growing Newcastle company with plenty of opportunity ahead.'),
 ])}
 <h2>How to apply</h2>
-<p>Email your resume, licence class and a short summary of your driving experience to <a href="mailto:{E}?subject=Driver%20application">{E}</a> with "Driver application" in the subject line, or call us on <a href="tel:{T}">{P}</a>.</p>
+<p>Email your resume, licence details and a short summary of your driving experience to <a href="mailto:{E}?subject=Driver%20application">{E}</a> with "Driver application" in the subject line, or call us on <a href="tel:{T}">{P}</a>.</p>
 {related(['about', 'safety-compliance', 'fleet', 'contact'], 'Learn more about us')}'''),
 cta_band('Ready to drive with us?', f'Send your application to {E} or call {P}.'),
 ])
@@ -434,7 +434,7 @@ two_col(f'''<h2>Your local delivery partner</h2>
 <p>We deliver general freight around Newcastle, the Hunter and Sydney on behalf of transport and logistics companies. Our drivers know the local streets, sites and customers, and deliver to businesses, building sites and homes as an extension of your team.</p>
 <p>Local delivery is where your customers meet your service face to face. We make sure that impression is a good one: on time, careful with the freight and professional at every drop.</p>
 <h2>Medium and heavy rigid tautliners</h2>
-{checklist(['10 to 14 pallet tautliners, sized for metro and suburban deliveries', 'Curtain sides for fast forklift loading at your depot', 'Access to sites, streets and loading zones a semi-trailer can\'t reach', 'MR and HR licensed drivers who know the local area'])}
+{checklist(['10 to 14 pallet tautliners, sized for metro and suburban deliveries', 'Curtain sides for fast forklift loading at your depot', 'Access to sites, streets and loading zones a semi-trailer can\'t reach', 'Experienced drivers who know the local area'])}
 <h2>Tailgate delivery</h2>
 <p>Not every delivery point has a forklift or a dock. Our rigid trucks are available with hydraulic tailgates that lower pallets safely from the tray to the ground, so the freight gets delivered without the receiver needing any equipment.</p>
 <h2>On-site hand unloading*</h2>
@@ -585,7 +585,6 @@ cta_band('General freight to move?', f'Get a quote today. Call {P} or send the d
 
 # ---- FLEET
 fleet_faqs = [
-    ('What licences do your drivers hold?', 'MR (medium rigid) and HR (heavy rigid) for our rigid trucks, HC (heavy combination) for single semi-trailers and MC (multi-combination) for B-doubles.'),
     ('Do your rigid trucks have tailgates?', 'Yes. Our rigid tautliners are available with tailgates for deliveries where there is no forklift or loading dock.'),
     ('Can you provide vehicle details for our contract or site?', 'Yes. If your contract or site needs specific vehicle details, ask us and we\'ll send them through.'),
 ]
@@ -597,10 +596,10 @@ page(slug='fleet', label='Our fleet', file='fleet',
 page_hero('Our fleet', 'From 10-pallet rigid tautliners for local delivery to B-doubles for linehaul, we run the right truck for every job.', [('Our fleet', 'fleet')]),
 f'''<section class="band"><div class="wrap"><div class="section-head"><h2>The right truck for every job</h2>
 <p>Drawn to the same scale, so you can see how each truck compares.</p></div>{combo_rows()}
-<div class="scroll"><table class="lanes spec"><thead><tr><th>Truck</th><th>Maximum length</th><th>Driver licence</th><th>Pallet spaces</th><th>Best for</th></tr></thead><tbody>
-<tr><td>Medium and heavy rigid tautliner</td><td>12.5 m</td><td>MR / HR</td><td>10 to 14</td><td>Local delivery in Newcastle and Sydney</td></tr>
-<tr><td>Single semi-trailer</td><td>19 m</td><td>HC</td><td>About 22</td><td>Full loads, machinery, mining equipment</td></tr>
-<tr><td>B-double</td><td>26 m</td><td>MC</td><td>About 34</td><td>High-volume linehaul and interstate</td></tr>
+<div class="scroll"><table class="lanes spec"><thead><tr><th>Truck</th><th>Maximum length</th><th>Pallet spaces</th><th>Best for</th></tr></thead><tbody>
+<tr><td>Medium and heavy rigid tautliner</td><td>12.5 m</td><td>10 to 14</td><td>Local delivery in Newcastle and Sydney</td></tr>
+<tr><td>Single semi-trailer</td><td>19 m</td><td>About 22</td><td>Full loads, machinery, mining equipment</td></tr>
+<tr><td>B-double</td><td>26 m</td><td>About 34</td><td>High-volume linehaul and interstate</td></tr>
 </tbody></table></div>
 <p class="note">Mass limits depend on axle configuration and the mass scheme (GML, CML or HML). We set up every truck to suit the load and the route.</p></div></section>''',
 two_col(f'''<h2>Rigid trucks for local delivery</h2>
@@ -611,7 +610,7 @@ two_col(f'''<h2>Rigid trucks for local delivery</h2>
 {checklist(['Preventative servicing on a fixed schedule, not just when something breaks', 'Daily pre-start checks by the driver before every shift', 'Defects reported and repaired promptly, before the truck goes back out', 'Brakes, tyres, lights, tailgates and couplings inspected as part of every service', 'Service records kept for every truck'])}
 <p>Preventative maintenance means fewer breakdowns, fewer delays and freight that arrives when we said it would.</p>
 <h2>Professional drivers</h2>
-<p>Every Vertex Freight driver holds the licence class for the truck they drive: MR or HR for our rigids, HC for single semi-trailers and MC for B-doubles. Our drivers know their delivery areas, follow your procedures and understand fatigue management, load restraint and site safety.</p>
+<p>Every Vertex Freight driver is licensed for the truck they drive. Our drivers know their delivery areas, follow your procedures and understand fatigue management, load restraint and site safety.</p>
 {faq_html(fleet_faqs)}
 {related(['local-delivery', 'contract-logistics', 'linehaul-transport', 'safety-compliance'], 'Read next')}'''),
 cta_band(),
