@@ -61,7 +61,7 @@ def fuel_levy():
 <div class="out-actions"><button class="btn btn-line btn-sm" type="button" id="fl-copy">Copy result</button><button class="btn btn-line btn-sm" type="button" id="fl-table-btn" aria-expanded="false" aria-controls="fl-table">Make a levy table</button><button class="btn btn-line btn-sm" type="button" id="fl-reset">Reset</button></div>
 </div>
 <div class="levy-table" id="fl-table" hidden>
-<div class="levy-brand"><img src="{{ASSET}}/vertex-freight-logo.png" width="720" height="264" alt=""><span>Vertex Freight, Newcastle NSW<br>0470 388 214 | info@vertexfreight.com.au | vertexfreight.com.au</span></div>
+<div class="levy-brand"><img src="{{ASSET}}/vertex-freight-logo.png" width="720" height="264" alt=""><span>Vertex Freight, Newcastle NSW<br>0448 305 167 | info@vertexfreight.com.au | vertexfreight.com.au</span></div>
 <div class="levy-head"><div><h3>Weekly fuel levy table</h3><p>Find this week's fuel price in the left column and use the levy beside it. Each levy is worked out at the middle of its price band.</p></div>
 <div class="levy-opts"><label for="fl-step">Price bands</label><select id="fl-step"><option value="5">Every 5 c/L</option><option value="10" selected>Every 10 c/L</option></select>
 <button class="btn btn-line btn-sm" type="button" id="fl-table-copy">Copy for Excel</button><button class="btn btn-line btn-sm" type="button" id="fl-table-print">Print</button></div></div>
@@ -122,7 +122,7 @@ def load_planner():
 </div>
 <div class="lp-print-head" aria-hidden="true">
 <img src="{ASSET}/vertex-freight-logo.png" width="720" height="264" alt="">
-<div class="lp-print-co"><strong>Vertex Freight</strong><span>Transport and logistics, Newcastle NSW</span><span>0470 388 214</span><span>info@vertexfreight.com.au</span><span>vertexfreight.com.au</span></div>
+<div class="lp-print-co"><strong>Vertex Freight</strong><span>Transport and logistics, Newcastle NSW</span><span>0448 305 167</span><span>info@vertexfreight.com.au</span><span>vertexfreight.com.au</span></div>
 </div>
 <div class="lp-print-list" id="lp-print-list"></div>
 </div>'''

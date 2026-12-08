@@ -53,6 +53,6 @@ while ( have_posts() ) :
 	<?php vf_news_aside( $vf_id ); ?>
 </div></section>
 	<?php
-	vf_cta_band( 'Need a transport partner?', 'Contract transport, local delivery, linehaul and interstate freight from Newcastle. Call 0470 388 214 or send a request, 24/7.' );
+	vf_cta_band( 'Need a transport partner?', 'Contract transport, local delivery, linehaul and interstate freight from Newcastle. Call 0448 305 167 or send a request, 24/7.' );
 endwhile;
 get_footer();

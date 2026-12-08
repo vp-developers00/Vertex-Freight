@@ -647,7 +647,7 @@
     el.printList.innerHTML = '<div class="lp-print-title"><h2>Load plan</h2><p>' + esc(truckById(S.truck).name) + ', ' + S.decks.map(function (d) { return esc(d.name) + ' ' + m(d.L) + ' x ' + m(d.W) + ' m'; }).join(' and ') +
       '<br>' + S.items.length + ' items, ' + kgs(weight) + '. ' + esc(el.stats.querySelector('.lp-status').textContent) + '.<br>Printed ' + esc(when) + '</p></div>' +
       '<table><thead><tr><th>Item</th><th>Reference</th><th>Size (mm)</th><th>Weight</th><th>Position</th><th>Load order</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<p class="lp-print-foot"><strong>Need a truck for this load?</strong> Vertex Freight runs rigids, semi-trailers and B-doubles from Newcastle, 24/7. Call 0470 388 214 or visit vertexfreight.com.au.<br>' +
+      '<p class="lp-print-foot"><strong>Need a truck for this load?</strong> Vertex Freight runs rigids, semi-trailers and B-doubles from Newcastle, 24/7. Call 0448 305 167 or visit vertexfreight.com.au.<br>' +
       'Made with the free truck load planner at vertexfreight.com.au/truck-load-planner. A planning guide only: it does not check stacking, axle weights or load restraint.</p>';
     document.body.classList.add('lp-printing');
     window.print();
