@@ -166,7 +166,7 @@ def site_nodes(base, logo, image):
                                         'dayOfWeek': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
                                         'opens': '00:00', 'closes': '23:59'}],
          'identifier': {'@type': 'PropertyValue', 'propertyID': 'ABN', 'value': SITE['abn'].replace(' ', '')},
-         'sameAs': [SITE['linkedin']],
+         'sameAs': [SITE['linkedin'], SITE['google_profile']],
          'knowsAbout': ['Contract logistics', 'Contract transport', 'Local freight delivery', 'Tailgate delivery', 'Linehaul transport', 'Interstate transport', 'Point-to-point transport', 'B-double transport',
                         'Mining equipment transport', 'Machinery transport', 'Generator transport',
                         'Full truckload freight', 'General freight']},

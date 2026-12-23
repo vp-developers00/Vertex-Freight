@@ -11,6 +11,7 @@ SITE = {
     'domain': 'https://vertexfreight.com.au',
     'tagline': 'Your Freight Partner',
     'linkedin': 'https://www.linkedin.com/company/vertexfreight/',
+    'google_profile': 'https://share.google/5mn0iIOmTbQNVCI1D',
 }
 P, T, E = SITE['phone'], SITE['tel'], SITE['email']
 
