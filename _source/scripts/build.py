@@ -152,13 +152,16 @@ def page_nodes(p, base):
     return nodes
 
 
+SERVICE_AREAS = [('City', 'Newcastle'), ('City', 'Lake Macquarie'), ('City', 'Maitland'), ('City', 'Cessnock'), ('AdministrativeArea', 'Port Stephens'), ('AdministrativeArea', 'Hunter Region'), ('City', 'Singleton'), ('AdministrativeArea', 'Central Coast'), ('City', 'Sydney'), ('City', 'Dubbo'), ('City', 'Coffs Harbour'), ('State', 'New South Wales'), ('Country', 'Australia')]
+
+
 def site_nodes(base, logo, image):
     return [
         {'@type': ['LocalBusiness', 'Organization'], '@id': base + '/#business', 'name': SITE['name'], 'legalName': SITE['legal'],
          'url': base + '/', 'logo': logo, 'image': image, 'telephone': T, 'email': E, 'slogan': SITE['tagline'],
          'description': 'Newcastle NSW transport company specialising in contract transport: local delivery in Newcastle and Sydney, linehaul, interstate and point-to-point freight, 24/7.',
          'address': {'@type': 'PostalAddress', 'addressLocality': 'Newcastle', 'addressRegion': 'NSW', 'addressCountry': 'AU'},
-         'areaServed': [{'@type': 'Country', 'name': 'Australia'}],
+         'areaServed': [{'@type': t, 'name': n} for t, n in SERVICE_AREAS],
          'openingHoursSpecification': [{'@type': 'OpeningHoursSpecification',
                                         'dayOfWeek': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
                                         'opens': '00:00', 'closes': '23:59'}],
